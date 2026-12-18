@@ -29,6 +29,19 @@ matchers
   raise_error
   raise_error fails on purpose (FAILED - 7)
   raise_error wrong class on purpose (FAILED - 8)
+let
+  reads a let
+  reads a let from a let
+  memoizes per example
+  starts fresh
+  unknown name fails on purpose (FAILED - 9)
+  overridden
+    uses the inner let
+  let!
+    runs before the example
+  subject
+    reads subject
+    is_expected
 second root
   runs
 
@@ -58,6 +71,9 @@ Failures:
   8) matchers raise_error wrong class on purpose
      expected to raise KeyError, got RuntimeError: x
 
-22 examples, 8 failures
+  9) let unknown name fails on purpose
+     NameError: undefined local variable or method 'nope' for an instance of SpinSpec::Example
+
+31 examples, 9 failures
 status=1
 after hooks: after outer, after inner, after outer, after outer, after outer

@@ -12,6 +12,7 @@ module SpinSpec
       @examples = []
       @befores = []
       @afters = []
+      @lets = {}
     end
 
     def full_description
@@ -32,6 +33,15 @@ module SpinSpec
 
     def add_after(block)
       @afters << block
+    end
+
+    def add_let(name, block)
+      @lets[name] = block
+    end
+
+    # The block of `let(name)` in this group or the nearest group around it.
+    def find_let(name)
+      @lets[name] || parent&.find_let(name)
     end
 
     # The before hooks an example runs, outermost group first.

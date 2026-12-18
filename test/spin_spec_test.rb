@@ -86,10 +86,46 @@ describe "matchers" do
   it("raise_error wrong class on purpose") { expect { raise "x" }.to raise_error(KeyError) }
 end
 
+describe "let" do
+  let(:list) { [1, 2, 3] }
+  let(:total) { list.sum }
+
+  it("reads a let") { expect(list.size).to eq(3) }
+  it("reads a let from a let") { expect(total).to eq(6) }
+  it("memoizes per example") do
+    list << 4
+    expect(list).to equal(list)
+    expect(list.size).to eq(4)
+  end
+  it("starts fresh") { expect(list.size).to eq(3) }
+
+  context "overridden" do
+    let(:list) { [10] }
+
+    it("uses the inner let") { expect(total).to eq(10) }
+  end
+
+  context "let!" do
+    let!(:stamp) { $let_bang << "made"; 1 }
+
+    it("runs before the example") { expect($let_bang).to eq(["made"]) }
+  end
+
+  context "subject" do
+    subject { "spin" }
+
+    it("reads subject") { expect(subject).to eq("spin") }
+    it("is_expected") { is_expected.to start_with("sp") }
+  end
+
+  it("unknown name fails on purpose") { nope }
+end
+
 describe "second root" do
   it("runs") { expect("a" * 2).to_not eq("a") }
 end
 
 $hook_log = []
+$let_bang = []
 puts "status=#{SpinSpec.run}"
 puts "after hooks: #{$hook_log.join(", ")}"
