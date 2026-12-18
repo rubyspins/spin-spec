@@ -5,7 +5,8 @@ require_relative "lib/spin_spec"
 Gem::Specification.new do |spec|
   spec.name = "spin-spec"
   spec.version = SpinSpec::VERSION
-  spec.authors = ["Library Maintainers"]
+  spec.authors = ["spin-spec contributors"]
+  spec.homepage = "https://github.com/rubyspins/spin-spec"
   spec.summary = "RSpec-style describe/it specs for CRuby and Spinel."
   spec.description = "describe, it, let, before/after and expect matchers that run on CRuby and compile to native binaries with Spinel."
   spec.license = "MIT"
