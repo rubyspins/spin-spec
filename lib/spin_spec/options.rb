@@ -4,8 +4,11 @@ module SpinSpec
   # Command-line options of a spec program:
   #   --order defined|rand   run in the order written (default) or shuffled
   #   --seed N               shuffle with seed N (implies --order rand)
+  #   --line N               only the example, or the group, whose block starts on line N
+  #   -e, --example TEXT     only the examples whose full description has TEXT
+  # Several --line and --example options add up.
   class Options
-    attr_reader :seed
+    attr_reader :seed, :lines, :examples
 
     def self.parse(argv)
       options = new
@@ -15,6 +18,8 @@ module SpinSpec
         case arg
         when "--seed" then options.seed = Integer(value_of(arg, args))
         when "--order" then options.order = value_of(arg, args)
+        when "--line" then options.lines << Integer(value_of(arg, args))
+        when "-e", "--example" then options.examples << value_of(arg, args)
         else raise ArgumentError, "unknown option #{arg}"
         end
       end
@@ -29,6 +34,23 @@ module SpinSpec
 
     def initialize
       @seed = nil
+      @lines = []
+      @examples = []
+    end
+
+    def filtered?
+      !@lines.empty? || !@examples.empty?
+    end
+
+    # Whether the example of group at line with full description name runs.
+    def run?(group, line, name)
+      return true unless filtered?
+
+      @examples.any? { |text| name.include?(text) } || @lines.include?(line) || group.at_any_line?(@lines)
+    end
+
+    def description
+      (@lines.map { |n| "line #{n}" } + @examples.map { |text| "example #{text.inspect}" }).join(", ")
     end
 
     def seed=(seed)

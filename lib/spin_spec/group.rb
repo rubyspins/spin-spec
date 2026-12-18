@@ -3,11 +3,12 @@
 module SpinSpec
   # One `describe` or `context` block: its examples and nested groups.
   class Group
-    attr_reader :description, :parent, :children, :examples
+    attr_reader :description, :parent, :children, :examples, :line
 
-    def initialize(description, parent)
+    def initialize(description, parent, line = 0)
       @description = description
       @parent = parent
+      @line = line
       @children = []
       @examples = []
       @befores = []
@@ -24,7 +25,12 @@ module SpinSpec
     end
 
     def add_example(description, block)
-      @examples << [description, block]
+      @examples << [description, block, block.source_location[1]]
+    end
+
+    # Whether this group or a group around it starts on one of lines.
+    def at_any_line?(lines)
+      lines.include?(@line) || (!parent.nil? && parent.at_any_line?(lines))
     end
 
     def add_before(block)

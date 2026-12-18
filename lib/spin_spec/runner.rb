@@ -14,7 +14,7 @@ module SpinSpec
 
   # Defines a group, runs its block to collect what it holds, and answers it.
   def self.describe(description, &block)
-    group = Group.new(description.to_s, current_group)
+    group = Group.new(description.to_s, current_group, block.source_location[1])
     (current_group ? current_group.children : @roots) << group
     @stack.push(group)
     begin
@@ -43,18 +43,27 @@ module SpinSpec
     end
 
     def run(roots)
+      @out.puts "Run options: #{@options.description}" if @options.filtered?
       if @options.random?
         @out.puts "Randomized with seed #{@options.seed}"
-        @out.puts
       end
-      ordered(roots).each { |group| run_group(group) }
+      @out.puts if @options.filtered? || @options.random?
+      ordered(roots).each { |group| run_group(group) if selected?(group) }
       report
     end
 
     def run_group(group)
       @out.puts "#{"  " * group.depth}#{group.description}"
-      ordered(group.examples).each { |description, block| run_example(group, description, block) }
-      ordered(group.children).each { |child| run_group(child) }
+      ordered(group.examples).each do |description, block, line|
+        run_example(group, description, block) if @options.run?(group, line, "#{group.full_description} #{description}")
+      end
+      ordered(group.children).each { |child| run_group(child) if selected?(child) }
+    end
+
+    # Whether any example of group, or of a group in it, runs.
+    def selected?(group)
+      group.examples.any? { |description, _block, line| @options.run?(group, line, "#{group.full_description} #{description}") } ||
+        group.children.any? { |child| selected?(child) }
     end
 
     def report
@@ -68,6 +77,7 @@ module SpinSpec
         end
       end
       @out.puts
+      @out.puts "All examples were filtered out" if @count.zero? && @options.filtered?
       @out.puts "#{plural(@count, "example")}, #{plural(@failures.size, "failure")}"
       if @options.random?
         @out.puts

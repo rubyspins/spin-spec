@@ -84,3 +84,4 @@ shuffle 42: [2, 7, 8, 3, 4, 5, 10, 9, 1, 6]
 shuffle 7: ["b", "e", "a", "d", "c"]
 options: 5
 bad option: unknown option --bogus
+filters: line 3, example "let", example "x"

@@ -141,3 +141,4 @@ begin
 rescue ArgumentError => e
   puts "bad option: #{e.message}"
 end
+puts "filters: #{SpinSpec::Options.parse(["--line", "3", "-e", "let", "--example", "x"]).description}"
