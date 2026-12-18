@@ -98,6 +98,8 @@ describe "let" do
     expect(list.size).to eq(4)
   end
   it("starts fresh") { expect(list.size).to eq(3) }
+  it("reads a let in a nested block") { expect([0].map { list.first }).to eq([1]) }
+  it("reads a let in an expect block") { expect { list.fetch(9) }.to raise_error(IndexError) }
 
   context "overridden" do
     let(:list) { [10] }

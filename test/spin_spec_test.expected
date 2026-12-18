@@ -34,6 +34,8 @@ let
   reads a let from a let
   memoizes per example
   starts fresh
+  reads a let in a nested block
+  reads a let in an expect block
   unknown name fails on purpose (FAILED - 9)
   overridden
     uses the inner let
@@ -74,6 +76,6 @@ Failures:
   9) let unknown name fails on purpose
      NameError: undefined local variable or method 'nope' for an instance of SpinSpec::Example
 
-31 examples, 9 failures
+33 examples, 9 failures
 status=1
 after hooks: after outer, after inner, after outer, after outer, after outer

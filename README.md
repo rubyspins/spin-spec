@@ -18,7 +18,7 @@ describe Array do
     it("includes the item") { expect(list).to include(4) }
   end
 
-  it("raises out of range") { expect { [].fetch(9) }.to raise_error(IndexError) }
+  it("raises out of range") { expect { list.fetch(9) }.to raise_error(IndexError) }
 end
 ```
 
@@ -53,10 +53,9 @@ matchers, dynamic predicate matchers (`be_valid`), example filtering and random 
 
 ## Spinel version
 
-`let` and `subject` need [rubyspins/spinel](https://github.com/rubyspins/spinel) at
-SPINEL_FIX_REV or later. Under Spinel they are not yet readable inside a block nested in
-an example (`expect { list.fetch(9) }`, `items.map { list }`): assign the value to a
-local first. The rest works on the upstream Spinel release too.
+`let` and `subject` need [rubyspins/spinel](https://github.com/rubyspins/spinel) with
+the stored-block `method_missing` fixes (the revision `SPINEL_REV` in
+[CI](.github/workflows/ci.yml) pins). The rest works on the upstream Spinel release too.
 
 ## Development
 
