@@ -17,3 +17,11 @@ end
 def specify(description, &block)
   SpinSpec.current_group.add_example(description, block)
 end
+
+def before(&block)
+  SpinSpec.current_group.add_before(block)
+end
+
+def after(&block)
+  SpinSpec.current_group.add_after(block)
+end

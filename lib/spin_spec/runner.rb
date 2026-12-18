@@ -66,12 +66,17 @@ module SpinSpec
     def run_example(group, description, block)
       @count += 1
       message = nil
+      example = Example.new(group)
       begin
-        Example.new(group).instance_exec(&block)
-      rescue Failure => e
-        message = e.message
+        group.before_hooks.each { |hook| example.instance_exec(&hook) }
+        example.instance_exec(&block)
       rescue StandardError => e
-        message = "#{e.class}: #{e.message}"
+        message = failure_text(e)
+      end
+      group.after_hooks.each do |hook|
+        example.instance_exec(&hook)
+      rescue StandardError => e
+        message ||= failure_text(e)
       end
       indent = "  " * (group.depth + 1)
       if message
@@ -80,6 +85,10 @@ module SpinSpec
       else
         @out.puts "#{indent}#{description}"
       end
+    end
+
+    def failure_text(error)
+      error.is_a?(Failure) ? error.message : "#{error.class}: #{error.message}"
     end
 
     def plural(n, word)

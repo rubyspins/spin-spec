@@ -8,6 +8,14 @@ Array
     has no first
     negates
     raises on purpose (FAILED - 2)
+hooks
+  sees the outer before
+  nested
+    runs outer then inner
+  failing hook
+    is reported (FAILED - 3)
+  failing after
+    is reported (FAILED - 4)
 second root
   runs
 
@@ -19,5 +27,12 @@ Failures:
   2) Array when empty raises on purpose
      IndexError: index 1 outside of array bounds: 0...0
 
-6 examples, 2 failures
+  3) hooks failing hook is reported
+     ArgumentError: bad setup
+
+  4) hooks failing after is reported
+     RuntimeError: bad teardown
+
+10 examples, 4 failures
 status=1
+after hooks: after outer, after inner, after outer, after outer, after outer

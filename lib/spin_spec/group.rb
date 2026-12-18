@@ -10,6 +10,8 @@ module SpinSpec
       @parent = parent
       @children = []
       @examples = []
+      @befores = []
+      @afters = []
     end
 
     def full_description
@@ -22,6 +24,24 @@ module SpinSpec
 
     def add_example(description, block)
       @examples << [description, block]
+    end
+
+    def add_before(block)
+      @befores << block
+    end
+
+    def add_after(block)
+      @afters << block
+    end
+
+    # The before hooks an example runs, outermost group first.
+    def before_hooks
+      parent ? parent.before_hooks + @befores : @befores
+    end
+
+    # The after hooks an example runs, innermost group first.
+    def after_hooks
+      parent ? @afters + parent.after_hooks : @afters
     end
   end
 end
