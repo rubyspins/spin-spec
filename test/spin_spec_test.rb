@@ -131,3 +131,13 @@ $hook_log = []
 $let_bang = []
 puts "status=#{SpinSpec.run}"
 puts "after hooks: #{$hook_log.join(", ")}"
+
+puts
+puts "shuffle 42: #{SpinSpec::Shuffler.new(42).shuffle((1..10).to_a).inspect}"
+puts "shuffle 7: #{SpinSpec::Shuffler.new(7).shuffle(%w[a b c d e]).inspect}"
+puts "options: #{SpinSpec::Options.parse(["--seed", "5"]).seed}"
+begin
+  SpinSpec::Options.parse(["--bogus"])
+rescue ArgumentError => e
+  puts "bad option: #{e.message}"
+end

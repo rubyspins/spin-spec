@@ -2,4 +2,4 @@
 
 require_relative "../spin_spec"
 
-at_exit { exit SpinSpec.run }
+at_exit { exit SpinSpec.run($stdout, ARGV) }

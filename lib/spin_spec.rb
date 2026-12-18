@@ -10,6 +10,7 @@ module SpinSpec
   end
 end
 
+require_relative "spin_spec/options"
 require_relative "spin_spec/expectation"
 require_relative "spin_spec/matchers"
 require_relative "spin_spec/example"

@@ -25,25 +25,36 @@ module SpinSpec
     group
   end
 
-  # Runs every group defined so far, prints the report, and answers the exit
-  # status: 0 when every example passed, 1 otherwise.
-  def self.run(out = $stdout)
-    runner = Runner.new(out)
-    @roots.each { |group| runner.run_group(group) }
-    runner.report
+  # Runs every group defined so far with the options in argv (Options),
+  # prints the report, and answers the exit status: 0 when every example
+  # passed, 1 otherwise.
+  def self.run(out = $stdout, argv = [])
+    runner = Runner.new(out, Options.parse(argv))
+    runner.run(@roots)
   end
 
   class Runner
-    def initialize(out)
+    def initialize(out, options)
       @out = out
+      @options = options
+      @shuffler = options.random? ? Shuffler.new(options.seed) : nil
       @count = 0
       @failures = []
     end
 
+    def run(roots)
+      if @options.random?
+        @out.puts "Randomized with seed #{@options.seed}"
+        @out.puts
+      end
+      ordered(roots).each { |group| run_group(group) }
+      report
+    end
+
     def run_group(group)
       @out.puts "#{"  " * group.depth}#{group.description}"
-      group.examples.each { |description, block| run_example(group, description, block) }
-      group.children.each { |child| run_group(child) }
+      ordered(group.examples).each { |description, block| run_example(group, description, block) }
+      ordered(group.children).each { |child| run_group(child) }
     end
 
     def report
@@ -58,10 +69,18 @@ module SpinSpec
       end
       @out.puts
       @out.puts "#{plural(@count, "example")}, #{plural(@failures.size, "failure")}"
+      if @options.random?
+        @out.puts
+        @out.puts "Randomized with seed #{@options.seed}"
+      end
       @failures.empty? ? 0 : 1
     end
 
     private
+
+    def ordered(items)
+      @shuffler ? @shuffler.shuffle(items) : items
+    end
 
     def run_example(group, description, block)
       @count += 1
