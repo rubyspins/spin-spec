@@ -122,6 +122,24 @@ module SpinSpec
       end
     end
 
+    # `be_valid` asks `valid?`, `have_key(:a)` asks `has_key?(:a)`
+    # (Example#method_missing makes them).
+    class Predicate < Base
+      def initialize(name, predicate, args)
+        @name = name
+        @predicate = predicate
+        @args = args
+      end
+
+      def matches?(actual)
+        actual.public_send(@predicate, *@args) ? true : false
+      end
+
+      def description
+        @args.empty? ? @name.tr("_", " ") : "#{@name.tr("_", " ")} #{@args.map(&:inspect).join(", ")}"
+      end
+    end
+
     def eq(expected) = Eq.new(expected)
     def eql(expected) = Eql.new(expected)
     def equal(expected) = Equal.new(expected)

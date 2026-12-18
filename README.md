@@ -47,9 +47,13 @@ the exit status.
 - Matchers: `eq`, `eql`, `equal`, `be(obj)`, `be_nil`, `be_truthy`, `be_falsey`,
   `be_empty`, `be_a`, `be_kind_of`, `be_instance_of`, `include`, `match`,
   `start_with`, `end_with`, `raise_error(Class, message_or_regexp)`
+- Predicate matchers: `be_valid` asks `valid?`, `have_key(:a)` asks `has_key?(:a)`.
+  Under Spinel the predicate's name must appear somewhere in the program (a `def
+  valid?`, a call): a builtin one used nowhere else, such as `be_positive`, raises
+  NoMethodError there, so write `expect(n.positive?).to be_truthy`.
 
 Not yet supported: `RSpec.describe`, `before(:all)`, shared examples, mocks, custom
-matchers, dynamic predicate matchers (`be_valid`), example filtering and random order.
+matchers.
 
 ## Spinel version
 

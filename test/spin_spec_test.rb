@@ -123,6 +123,24 @@ describe "let" do
   it("unknown name fails on purpose") { nope }
 end
 
+class Account
+  def initialize(balance) = @balance = balance
+  def valid? = @balance >= 0
+  def has_funds?(amount) = @balance >= amount
+  def inspect = "#<Account #{@balance}>"
+end
+
+describe "predicate matchers" do
+  let(:account) { Account.new(10) }
+
+  it("be_x") { expect(account).to be_valid }
+  it("be_x negated") { expect(Account.new(-1)).not_to be_valid }
+  it("have_x with arguments") { expect(account).to have_funds(5) }
+  it("in a nested block") { expect([account].map { be_valid.matches?(account) }).to eq([true]) }
+  it("fails on purpose") { expect(account).to have_funds(50) }
+  it("unknown predicate fails on purpose") { expect(account).to be_closed }
+end
+
 describe "second root" do
   it("runs") { expect("a" * 2).to_not eq("a") }
 end

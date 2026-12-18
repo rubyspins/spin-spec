@@ -44,6 +44,13 @@ let
   subject
     reads subject
     is_expected
+predicate matchers
+  be_x
+  be_x negated
+  have_x with arguments
+  in a nested block
+  fails on purpose (FAILED - 10)
+  unknown predicate fails on purpose (FAILED - 11)
 second root
   runs
 
@@ -76,7 +83,13 @@ Failures:
   9) let unknown name fails on purpose
      NameError: undefined local variable or method 'nope' for an instance of SpinSpec::Example
 
-33 examples, 9 failures
+  10) predicate matchers fails on purpose
+     expected #<Account 10> to have funds 50
+
+  11) predicate matchers unknown predicate fails on purpose
+     NoMethodError: undefined method 'closed?' for an instance of Account
+
+39 examples, 11 failures
 status=1
 after hooks: after outer, after inner, after outer, after outer, after outer
 

@@ -3,7 +3,7 @@
 module SpinSpec
   # The object every hook and example block of one example runs on.
   # A `let` is read by its name, through method_missing, and is memoized
-  # for the example.
+  # for the example; other `be_x` and `have_x` names make predicate matchers.
   class Example
     include Matchers
 
@@ -33,14 +33,26 @@ module SpinSpec
       @__lets[name] = instance_exec(&block)
     end
 
+    # A `let` by its name; else `be_x` and `have_x` predicate matchers.
     def method_missing(name, *args)
-      return super unless args.empty? && @__group.find_let(name)
+      return __let_value(name) if args.empty? && @__group.find_let(name)
 
-      __let_value(name)
+      predicate = __predicate_of(name.to_s)
+      return super unless predicate
+
+      Matchers::Predicate.new(name.to_s, predicate, args)
     end
 
     def respond_to_missing?(name, include_private = false)
-      !@__group.find_let(name).nil? || super
+      !@__group.find_let(name).nil? || !__predicate_of(name.to_s).nil? || super
+    end
+
+    def __predicate_of(name)
+      if name.start_with?("be_") && name.size > 3
+        "#{name[3..]}?"
+      elsif name.start_with?("have_") && name.size > 5
+        "has_#{name[5..]}?"
+      end
     end
   end
 end
