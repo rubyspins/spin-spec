@@ -10,7 +10,7 @@ Gem::Specification.new do |spec|
   spec.summary = "RSpec-style describe/it specs for CRuby and Spinel."
   spec.description = "describe, it, let, before/after and expect matchers that run on CRuby and compile to native binaries with Spinel."
   spec.license = "MIT"
-  spec.required_ruby_version = ">= 3.2"
+  spec.required_ruby_version = ">= 3.3"
 
   # Explicit file list works before the first git commit and ships both require spellings.
   spec.files = [

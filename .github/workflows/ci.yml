@@ -1,4 +1,5 @@
-# cruby:  the parity test against its .expected, and spin-spec's own specs, on every supported CRuby.
+# cruby:  spin-spec's own specs on every supported CRuby, and the parity test against
+#         its .expected from 3.4 on.
 # native: bin/verify (CRuby, spin test, installed gem, consumer apps) and bin/spec
 #         (spin-spec's own specs, CRuby against native) on the rubyspins/spinel
 #         revision SPINEL_REV, built once per image.
@@ -26,7 +27,9 @@ jobs:
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: ${{ matrix.ruby }}
-      - run: ruby -Ilib test/spin_spec_test.rb | diff test/spin_spec_test.expected -
+      # (the snapshot holds Ruby's own error messages, which 3.4 changed: `x' became 'x')
+      - if: matrix.ruby != '3.3'
+        run: ruby -Ilib test/spin_spec_test.rb | diff test/spin_spec_test.expected -
       - run: ruby spec/spin_spec_spec.rb
 
   native:
