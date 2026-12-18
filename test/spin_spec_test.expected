@@ -1,9 +1,23 @@
 version=0.1.0
 init_count=1
-ascii=RUBY!
-trimmed=SPINEL!
-unicode=ルビー RUBY!
-tags=ruby · ルビー · native
-empty_tags=
-blank_error=name must not be blank
-nil_error=name must be a non-empty String
+
+Array
+  adds
+  fails on purpose (FAILED - 1)
+  when empty
+    has no first
+    negates
+    raises on purpose (FAILED - 2)
+second root
+  runs
+
+Failures:
+
+  1) Array fails on purpose
+     expected 2 to eq 3
+
+  2) Array when empty raises on purpose
+     IndexError: index 1 outside of array bounds: 0...0
+
+6 examples, 2 failures
+status=1

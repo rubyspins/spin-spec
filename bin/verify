@@ -91,15 +91,11 @@ def consumer_script(require_spelling, const_name)
   <<~RUBY
     require "#{require_spelling}"
     puts "version=\#{#{const_name}::VERSION}"
-    puts "ascii=\#{#{const_name}.label("ruby")}"
-    puts "unicode=\#{#{const_name}.label("ルビー ruby")}"
-    puts "tags=\#{#{const_name}.join_tags(["ruby", "", "ルビー", nil, "native"])}"
-    begin
-      #{const_name}.label("   ")
-      puts "blank_error=missed"
-    rescue ArgumentError => e
-      puts "blank_error=\#{e.message}"
+    describe "consumer" do
+      it("passes") { expect(1 + 1).to eq(2) }
+      it("fails") { expect("ルビー").to eq("ruby") }
     end
+    puts "status=\#{#{const_name}.run}"
   RUBY
 end
 

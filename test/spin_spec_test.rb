@@ -4,22 +4,21 @@ require "spin_spec"
 
 puts "version=#{SpinSpec::VERSION}"
 puts "init_count=#{SpinSpec.init_count}"
-puts "ascii=#{SpinSpec.label("ruby")}"
-puts "trimmed=#{SpinSpec.label("  spinel  ")}"
-puts "unicode=#{SpinSpec.label("ルビー ruby")}"
-puts "tags=#{SpinSpec.join_tags(["ruby", "", "  ", "ルビー", nil, "native"])}"
-puts "empty_tags=#{SpinSpec.join_tags([])}"
+puts
 
-begin
-  SpinSpec.label("   ")
-  puts "blank_error=missed"
-rescue ArgumentError => e
-  puts "blank_error=#{e.message}"
+describe Array do
+  it("adds") { expect([1, 2] + [3]).to eq([1, 2, 3]) }
+  it("fails on purpose") { expect([1, 2].size).to eq(3) }
+
+  context "when empty" do
+    specify("has no first") { expect([].first).to eq(nil) }
+    it("negates") { expect([]).not_to eq([1]) }
+    it("raises on purpose") { [].fetch(1) }
+  end
 end
 
-begin
-  SpinSpec.label(nil)
-  puts "nil_error=missed"
-rescue ArgumentError => e
-  puts "nil_error=#{e.message}"
+describe "second root" do
+  it("runs") { expect("a" * 2).to_not eq("a") }
 end
+
+puts "status=#{SpinSpec.run}"
