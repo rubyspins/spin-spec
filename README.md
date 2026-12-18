@@ -34,9 +34,18 @@ Array
 3 examples, 0 failures
 ```
 
+Options go after the program (`./array_spec --seed 42`):
+
+```
+--order rand          shuffle groups and examples
+--seed N              shuffle with seed N: the same order on CRuby and Spinel
+--line N              only the example, or group, whose block starts on line N
+-e, --example TEXT    only examples whose full description contains TEXT
+```
+
 The process exits 1 when an example fails. `require "spin_spec"` without `/autorun`
-gives the DSL alone; call `SpinSpec.run` yourself, which prints the report and answers
-the exit status.
+gives the DSL alone; call `SpinSpec.run($stdout, ARGV)` yourself, which prints the
+report and answers the exit status.
 
 ## What it has
 
