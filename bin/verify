@@ -1,0 +1,247 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+Encoding.default_external = Encoding::UTF_8 # files are UTF-8 whatever the locale
+
+# Single verification command for CRuby, RubyGems packaging, Bundler loading,
+# direct `spin test`, and an independent downstream Spinel consumer app.
+# Exits nonzero on missing tools, failed compilation, failed execution, or mismatched output.
+
+require "fileutils"
+require "open3"
+require "tmpdir"
+
+ROOT = File.expand_path("..", __dir__)
+
+def fail_verify(msg)
+  warn "FAIL: #{msg}"
+  exit 1
+end
+
+def run_cmd(cmd, chdir: ROOT, env: {}, label: nil)
+  out, err, status = Open3.capture3(env, *cmd, chdir: chdir)
+  unless status.success?
+    tag = label || cmd.join(" ")
+    warn "FAIL [#{tag}] (exit #{status.exitstatus})"
+    warn "--- stdout ---\n#{out}" unless out.empty?
+    warn "--- stderr ---\n#{err}" unless err.empty?
+    exit 1
+  end
+  [out, err, status]
+end
+
+def require_tool(name)
+  path = ENV.fetch("PATH", "").split(File::PATH_SEPARATOR).find do |dir|
+    candidate = File.join(dir, name)
+    File.file?(candidate) && File.executable?(candidate)
+  end
+  fail_verify("Required tool '#{name}' not found on PATH. Install Ruby, Bundler, and Spinel (spin + spinel).") unless path
+  path
+end
+
+def discover_package(root)
+  spin_toml_path = File.join(root, "spin.toml")
+  fail_verify("Missing spin.toml in #{root}") unless File.exist?(spin_toml_path)
+  toml = File.read(spin_toml_path)
+  gem_name = toml[/^\s*name\s*=\s*"([^"]+)"/, 1]
+  toml_version = toml[/^\s*version\s*=\s*"([^"]+)"/, 1]
+  fail_verify("Could not parse [package] name/version from spin.toml") unless gem_name && toml_version
+
+  gemspec_path = File.join(root, "#{gem_name}.gemspec")
+  fail_verify("Missing #{gem_name}.gemspec") unless File.exist?(gemspec_path)
+
+  require_name = gem_name.tr("-", "_")
+  const_name = gem_name.split("-").map(&:capitalize).join
+  lib_file = File.join(root, "lib", "#{require_name}.rb")
+  fail_verify("Missing canonical implementation file lib/#{require_name}.rb") unless File.exist?(lib_file)
+
+  lib_version = File.read(lib_file)[/^\s*VERSION\s*=\s*"([^"]+)"/, 1]
+  fail_verify("Could not parse VERSION from lib/#{require_name}.rb") unless lib_version
+  if lib_version != toml_version
+    fail_verify("Version mismatch: spin.toml has #{toml_version}, lib/#{require_name}.rb has #{lib_version}")
+  end
+
+  spec = Gem::Specification.load(gemspec_path)
+  fail_verify("Failed to load #{gemspec_path}") unless spec
+  if spec.name != gem_name || spec.version.to_s != toml_version
+    fail_verify("Gemspec mismatch: expected #{gem_name} #{toml_version}, got #{spec.name} #{spec.version}")
+  end
+
+  required_files = ["lib/#{require_name}.rb", "#{require_name}.rb", "spin.toml"]
+  if gem_name != require_name
+    required_files << "lib/#{gem_name}.rb"
+    required_files << "#{gem_name}.rb"
+  end
+  missing_packaged = required_files - spec.files
+  unless missing_packaged.empty?
+    fail_verify("Gemspec is missing required files: #{missing_packaged.join(', ')}")
+  end
+
+  {
+    gem_name: gem_name,
+    require_name: require_name,
+    const_name: const_name,
+    version: toml_version,
+    gemspec_path: gemspec_path,
+    hyphenated: gem_name != require_name,
+  }
+end
+
+def consumer_script(require_spelling, const_name)
+  <<~RUBY
+    require "#{require_spelling}"
+    puts "version=\#{#{const_name}::VERSION}"
+    puts "ascii=\#{#{const_name}.label("ruby")}"
+    puts "unicode=\#{#{const_name}.label("ルビー ruby")}"
+    puts "tags=\#{#{const_name}.join_tags(["ruby", "", "ルビー", nil, "native"])}"
+    begin
+      #{const_name}.label("   ")
+      puts "blank_error=missed"
+    rescue ArgumentError => e
+      puts "blank_error=\#{e.message}"
+    end
+  RUBY
+end
+
+%w[ruby gem bundle spin spinel].each { |tool| require_tool(tool) }
+
+pkg = discover_package(ROOT)
+puts "Verifying #{pkg[:gem_name]} #{pkg[:version]} (#{pkg[:const_name]})..."
+
+# 1. Direct CRuby parity check against test/*.expected
+test_file = File.join(ROOT, "test", "#{pkg[:require_name]}_test.rb")
+expected_file = File.join(ROOT, "test", "#{pkg[:require_name]}_test.expected")
+fail_verify("Missing #{test_file}") unless File.exist?(test_file)
+fail_verify("Missing #{expected_file}") unless File.exist?(expected_file)
+
+expected_out = File.read(expected_file)
+cruby_out, = run_cmd(["ruby", "-Ilib", test_file], label: "CRuby direct test")
+if cruby_out != expected_out
+  fail_verify("CRuby direct test output mismatch!\nExpected:\n#{expected_out}\nActual:\n#{cruby_out}")
+end
+puts "PASS [1/4] CRuby direct test matches #{File.basename(expected_file)}"
+
+# 2. Direct Spinel `spin test` (must use committed .expected, never --regen)
+run_cmd(["spin", "test"], label: "spin test")
+puts "PASS [2/4] spin test compiled and matched #{File.basename(expected_file)}"
+
+# 3. Isolated RubyGems build + install + Bundler.require & dual-order loading outside checkout
+installed_cruby_out = nil
+
+Dir.mktmpdir("spin-gem-verify-") do |tmp|
+  gem_out = File.join(tmp, "#{pkg[:gem_name]}-#{pkg[:version]}.gem")
+  run_cmd(["gem", "build", pkg[:gemspec_path], "-o", gem_out], label: "gem build")
+
+  gem_home = File.join(tmp, "gem_home")
+  FileUtils.mkdir_p(gem_home)
+  iso_env = {
+    "GEM_HOME" => gem_home,
+    "GEM_PATH" => gem_home,
+    "BUNDLE_GEMFILE" => nil,
+    "RUBYOPT" => nil,
+  }
+  run_cmd(
+    ["gem", "install", "--no-document", "--ignore-dependencies", "--local", gem_out],
+    chdir: tmp,
+    env: iso_env,
+    label: "isolated gem install",
+  )
+
+  # Plain Gemfile outside the checkout with NO `require:` override
+  bundler_dir = File.join(tmp, "bundler-consumer")
+  FileUtils.mkdir_p(bundler_dir)
+  File.write(
+    File.join(bundler_dir, "Gemfile"),
+    <<~RUBY,
+      source "https://rubygems.org"
+      gem "#{pkg[:gem_name]}", "= #{pkg[:version]}"
+    RUBY
+  )
+  bundler_env = iso_env.merge(
+    "BUNDLE_GEMFILE" => File.join(bundler_dir, "Gemfile"),
+    "BUNDLE_PATH__SYSTEM" => "true",
+  )
+  run_cmd(["bundle", "install", "--local", "--quiet"], chdir: bundler_dir, env: bundler_env, label: "bundle install --local")
+
+  # Fresh process A: Bundler.require -> assert exact version + constant -> require canonical -> assert single init
+  check_a = <<~RUBY
+    require "bundler/setup"
+    Bundler.require(:default)
+    raise "Missing constant #{pkg[:const_name]}" unless Object.const_defined?(:#{pkg[:const_name]})
+    ver = #{pkg[:const_name]}::VERSION
+    raise "Expected version #{pkg[:version]}, got \#{ver}" unless ver == "#{pkg[:version]}"
+    oid1 = #{pkg[:const_name]}.object_id
+    c1 = #{pkg[:const_name]}.init_count
+    require "#{pkg[:require_name]}"
+    oid2 = #{pkg[:const_name]}.object_id
+    c2 = #{pkg[:const_name]}.init_count
+    raise "Expected same module object" unless oid1 == oid2
+    raise "Expected single initialization (1), got \#{c1} -> \#{c2}" unless c1 == 1 && c2 == 1
+  RUBY
+  run_cmd(["bundle", "exec", "ruby", "-e", check_a], chdir: bundler_dir, env: bundler_env, label: "Bundler.require -> canonical")
+
+  # Fresh process B (reverse order): canonical first -> gem name second -> assert single init
+  check_b = <<~RUBY
+    require "bundler/setup"
+    require "#{pkg[:require_name]}"
+    oid1 = #{pkg[:const_name]}.object_id
+    c1 = #{pkg[:const_name]}.init_count
+    require "#{pkg[:gem_name]}"
+    oid2 = #{pkg[:const_name]}.object_id
+    c2 = #{pkg[:const_name]}.init_count
+    raise "Expected same module object" unless oid1 == oid2
+    raise "Expected single initialization (1), got \#{c1} -> \#{c2}" unless c1 == 1 && c2 == 1
+  RUBY
+  run_cmd(["bundle", "exec", "ruby", "-e", check_b], chdir: bundler_dir, env: bundler_env, label: "canonical -> gem name")
+
+  # Run installed CRuby consumer script to capture reference output
+  installed_script = File.join(bundler_dir, "consumer.rb")
+  File.write(installed_script, consumer_script(pkg[:require_name], pkg[:const_name]))
+  installed_cruby_out, = run_cmd(
+    ["bundle", "exec", "ruby", installed_script],
+    chdir: bundler_dir,
+    env: bundler_env,
+    label: "installed CRuby consumer",
+  )
+  puts "PASS [3/4] Isolated gem install, Bundler.require, and dual-order single-init verified"
+
+  # 4. Separate sibling Spinel consumer app via `spin new consumer` + `spin add --path`
+  consumer_parent = File.join(tmp, "spinel-consumers")
+  FileUtils.mkdir_p(consumer_parent)
+  run_cmd(["spin", "new", "consumer"], chdir: consumer_parent, label: "spin new consumer")
+  consumer_dir = File.join(consumer_parent, "consumer")
+  run_cmd(["spin", "add", pkg[:gem_name], "--path", ROOT], chdir: consumer_dir, label: "spin add --path")
+
+  spellings = pkg[:hyphenated] ? [pkg[:require_name], pkg[:gem_name]] : [pkg[:require_name]]
+  spellings.each do |spelling|
+    File.write(File.join(consumer_dir, "bin", "consumer.rb"), consumer_script(spelling, pkg[:const_name]))
+    run_cmd(["spin", "build"], chdir: consumer_dir, label: "spin build (require #{spelling.inspect})")
+    native_out, = run_cmd([File.join(consumer_dir, "build", "bin", "consumer")], chdir: consumer_dir, label: "native consumer (require #{spelling.inspect})")
+    if native_out != installed_cruby_out
+      fail_verify(
+        "Native consumer output mismatch for require #{spelling.inspect}!\n" \
+        "CRuby:\n#{installed_cruby_out}\nSpinel:\n#{native_out}"
+      )
+    end
+  end
+
+  # Also test local git dependency when the checkout has at least one commit
+  _git_out, _git_err, git_status = Open3.capture3("git", "rev-parse", "--verify", "HEAD", chdir: ROOT)
+  if git_status.success?
+    git_consumer_parent = File.join(tmp, "spinel-git-consumers")
+    FileUtils.mkdir_p(git_consumer_parent)
+    run_cmd(["spin", "new", "gitconsumer"], chdir: git_consumer_parent, label: "spin new gitconsumer")
+    git_consumer_dir = File.join(git_consumer_parent, "gitconsumer")
+    run_cmd(["spin", "add", pkg[:gem_name], "--git", ROOT], chdir: git_consumer_dir, label: "spin add --git")
+    File.write(File.join(git_consumer_dir, "bin", "gitconsumer.rb"), consumer_script(pkg[:require_name], pkg[:const_name]))
+    run_cmd(["spin", "build"], chdir: git_consumer_dir, label: "spin build (--git consumer)")
+    git_native_out, = run_cmd([File.join(git_consumer_dir, "build", "bin", "gitconsumer")], chdir: git_consumer_dir, label: "native --git consumer")
+    if git_native_out != installed_cruby_out
+      fail_verify("Native --git consumer output mismatch!\nCRuby:\n#{installed_cruby_out}\nSpinel:\n#{git_native_out}")
+    end
+  end
+
+  puts "PASS [4/4] Independent Spinel consumer app matched installed CRuby output for #{spellings.map(&:inspect).join(' & ')}"
+end
+
+puts "ALL VERIFICATION CHECKS PASSED."

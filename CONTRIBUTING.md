@@ -1,0 +1,16 @@
+# Contributing
+
+## First contribution walkthrough
+
+1. Install Ruby (>= 3.2), Bundler, and Spinel (`spin` and `spinel` on `PATH`).
+2. Edit `lib/spin_spec.rb` and add test cases in `test/spin_spec_test.rb` (and update `test/spin_spec_test.expected` intentionally after checking CRuby output).
+3. Run `./bin/verify`. Both CRuby (isolated gem + Bundler) and Spinel (`spin test` + sibling native consumer) must match byte for byte.
+4. Keep CRuby-only test dependencies outside `test/*.rb` so `spin test` stays self-contained.
+
+## Reporting Spinel differences
+
+If a small pure-Ruby example behaves differently on CRuby vs Spinel:
+
+1. Check [Spinel's current limitations](https://github.com/matz/spinel/blob/master/docs/limitations.md) first.
+2. Reduce the issue to one self-contained file using synthetic data.
+3. Include exact versions (`ruby --version`, `spinel --version`, `uname -sm`, `cc --version`) and follow [upstream contribution guidance](https://github.com/matz/spinel/blob/master/CONTRIBUTING.md) for compiler bugs.
