@@ -43,6 +43,49 @@ describe "hooks" do
   end
 end
 
+describe "matchers" do
+  it("eql") { expect(1).to eql(1) }
+  it("eql fails on purpose") { expect(1).to eql(1.0) }
+  it("equal and be") do
+    s = +"x"
+    expect(s).to equal(s)
+    expect(s).not_to be(+"x")
+  end
+  it("nil, truthy, falsey") do
+    expect(nil).to be_nil
+    expect(0).to be_truthy
+    expect(false).to be_falsey
+    expect(1).not_to be_nil
+  end
+  it("empty") { expect([]).to be_empty }
+  it("kinds") do
+    expect(1).to be_a(Integer)
+    expect(1).to be_kind_of(Numeric)
+    expect(1).to be_instance_of(Integer)
+    expect(1).not_to be_instance_of(Numeric)
+  end
+  it("include") do
+    expect([1, 2, 3]).to include(2, 3)
+    expect("ruby spins").to include("spin")
+    expect({ a: 1 }).to include(:a)
+  end
+  it("include fails on purpose") { expect([1, 2]).to include(2, 4) }
+  it("strings") do
+    expect("ruby").to match(/ub/)
+    expect("ruby").to start_with("ru")
+    expect("ruby").to end_with("by")
+  end
+  it("raise_error") do
+    expect { raise ArgumentError, "bad" }.to raise_error(ArgumentError)
+    expect { raise ArgumentError, "bad" }.to raise_error(ArgumentError, "bad")
+    expect { raise ArgumentError, "bad input" }.to raise_error(ArgumentError, /input/)
+    expect { [].fetch(1) }.to raise_error
+    expect { 1 }.not_to raise_error
+  end
+  it("raise_error fails on purpose") { expect { 1 }.to raise_error(KeyError) }
+  it("raise_error wrong class on purpose") { expect { raise "x" }.to raise_error(KeyError) }
+end
+
 describe "second root" do
   it("runs") { expect("a" * 2).to_not eq("a") }
 end

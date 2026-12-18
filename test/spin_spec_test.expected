@@ -16,6 +16,19 @@ hooks
     is reported (FAILED - 3)
   failing after
     is reported (FAILED - 4)
+matchers
+  eql
+  eql fails on purpose (FAILED - 5)
+  equal and be
+  nil, truthy, falsey
+  empty
+  kinds
+  include
+  include fails on purpose (FAILED - 6)
+  strings
+  raise_error
+  raise_error fails on purpose (FAILED - 7)
+  raise_error wrong class on purpose (FAILED - 8)
 second root
   runs
 
@@ -33,6 +46,18 @@ Failures:
   4) hooks failing after is reported
      RuntimeError: bad teardown
 
-10 examples, 4 failures
+  5) matchers eql fails on purpose
+     expected 1 to eql 1.0
+
+  6) matchers include fails on purpose
+     expected [1, 2] to include 2, 4
+
+  7) matchers raise_error fails on purpose
+     expected to raise KeyError, but nothing was raised
+
+  8) matchers raise_error wrong class on purpose
+     expected to raise KeyError, got RuntimeError: x
+
+22 examples, 8 failures
 status=1
 after hooks: after outer, after inner, after outer, after outer, after outer
