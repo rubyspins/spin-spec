@@ -1,0 +1,30 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Runs every spec/*_spec.rb on CRuby and compiled with Spinel: each must pass
+# on both and print the same report.
+
+require "open3"
+require "tmpdir"
+
+root = File.expand_path("..", __dir__)
+specs = Dir.glob(File.join(root, "spec", "*_spec.rb")).sort
+abort "no specs in spec/" if specs.empty?
+
+Dir.mktmpdir("spin-spec") do |tmp|
+  specs.each do |spec|
+    name = File.basename(spec, ".rb")
+    cruby, status = Open3.capture2e("ruby", spec)
+    abort "FAIL #{name} on CRuby:\n#{cruby}" unless status.success?
+
+    bin = File.join(tmp, name)
+    out, status = Open3.capture2e("spinel", spec, "-o", bin)
+    abort "FAIL #{name}: spinel did not compile it:\n#{out}" unless status.success?
+
+    native, status = Open3.capture2e(bin)
+    abort "FAIL #{name} native:\n#{native}" unless status.success?
+    abort "FAIL #{name}: CRuby and native reports differ\n--- CRuby\n#{cruby}--- native\n#{native}" unless native == cruby
+
+    puts "PASS #{name} (#{cruby.lines.last.strip})"
+  end
+end

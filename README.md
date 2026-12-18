@@ -65,6 +65,7 @@ the stored-block `method_missing` fixes (the revision `SPINEL_REV` in
 
 `./bin/verify` runs `test/spin_spec_test.rb` on CRuby and Spinel against
 `test/spin_spec_test.expected`, then installs the gem and checks a consumer app on both.
+`./bin/spec` runs spin-spec's own specs in `spec/`, written with spin-spec, on both.
 
 ## License
 

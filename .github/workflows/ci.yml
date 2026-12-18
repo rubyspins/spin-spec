@@ -1,6 +1,7 @@
-# cruby:  the parity test on every supported CRuby, against its .expected.
-# native: bin/verify (CRuby, spin test, installed gem, consumer apps) on the
-#         rubyspins/spinel revision SPINEL_REV, built once per image.
+# cruby:  the parity test against its .expected, and spin-spec's own specs, on every supported CRuby.
+# native: bin/verify (CRuby, spin test, installed gem, consumer apps) and bin/spec
+#         (spin-spec's own specs, CRuby against native) on the rubyspins/spinel
+#         revision SPINEL_REV, built once per image.
 name: CI
 on:
   pull_request:
@@ -26,6 +27,7 @@ jobs:
         with:
           ruby-version: ${{ matrix.ruby }}
       - run: ruby -Ilib test/spin_spec_test.rb | diff test/spin_spec_test.expected -
+      - run: ruby spec/spin_spec_spec.rb
 
   native:
     strategy:
@@ -56,4 +58,5 @@ jobs:
         run: test "$(git -C "$SPINEL_ROOT" rev-parse HEAD)" = "$SPINEL_REV"
       - run: echo "$SPINEL_ROOT/bin" >> "$GITHUB_PATH"
       - run: bin/verify
+      - run: bin/spec
       - run: git diff --check
