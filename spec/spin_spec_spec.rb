@@ -1,0 +1,96 @@
+# frozen_string_literal: true
+
+# spin-spec tested with itself. Run with bin/spec (CRuby and Spinel).
+require_relative "../lib/spin_spec/autorun"
+
+# An out for Runner that keeps the lines it is given.
+class Capture
+  attr_reader :lines
+
+  def initialize
+    @lines = []
+  end
+
+  def puts(line = nil)
+    @lines << line.to_s
+  end
+end
+
+# A group of three examples, the second failing, run with argv.
+def report_of(argv)
+  group = SpinSpec::Group.new("math", nil, 1)
+  group.add_example("adds", proc { expect(1 + 1).to eq(2) })
+  group.add_example("fails", proc { expect(1).to eq(2) })
+  group.add_example("raises", proc { expect { raise KeyError }.to raise_error(KeyError) })
+  out = Capture.new
+  status = SpinSpec::Runner.new(out, SpinSpec::Options.parse(argv)).run([group])
+  [status, out.lines]
+end
+
+describe SpinSpec::Options do
+  it("runs in the order written by default") { expect(SpinSpec::Options.parse([]).random?).to be_falsey }
+  it("reads a seed") { expect(SpinSpec::Options.parse(["--seed", "12"]).seed).to eq(12) }
+  it("picks a seed for --order rand") { expect(SpinSpec::Options.parse(["--order", "rand"]).seed).to be_a(Integer) }
+  it("adds up filters") do
+    options = SpinSpec::Options.parse(["--line", "4", "-e", "a", "--example", "b"])
+    expect(options.lines).to eq([4])
+    expect(options.examples).to eq(["a", "b"])
+  end
+  it("refuses an unknown option") { expect { SpinSpec::Options.parse(["-x"]) }.to raise_error(ArgumentError, "unknown option -x") }
+  it("refuses a missing value") { expect { SpinSpec::Options.parse(["--seed"]) }.to raise_error(ArgumentError, /needs a value/) }
+  it("refuses a negative seed") { expect { SpinSpec::Options.parse(["--seed", "-1"]) }.to raise_error(ArgumentError) }
+end
+
+describe SpinSpec::Shuffler do
+  let(:items) { (1..20).to_a }
+
+  it("gives the same order for a seed") { expect(SpinSpec::Shuffler.new(9).shuffle(items)).to eq(SpinSpec::Shuffler.new(9).shuffle(items)) }
+  it("keeps every item") { expect(SpinSpec::Shuffler.new(9).shuffle(items).sort).to eq(items) }
+  it("changes the order") { expect(SpinSpec::Shuffler.new(9).shuffle(items)).not_to eq(items) }
+  it("leaves its argument alone") do
+    SpinSpec::Shuffler.new(3).shuffle(items)
+    expect(items).to eq((1..20).to_a)
+  end
+end
+
+describe SpinSpec::Matchers do
+  it("eq explains a failure") { expect(eq(2).failure_message(1)).to eq("expected 1 to eq 2") }
+  it("include explains a negated failure") do
+    expect(include(1).negated_failure_message([1])).to eq("expected [1] not to include 1")
+  end
+  it("raise_error tells what was raised") do
+    matcher = raise_error(KeyError)
+    matcher.matches?(proc { raise ArgumentError, "no" })
+    expect(matcher.failure_message(nil)).to eq("expected to raise KeyError, got ArgumentError: no")
+  end
+  it("a predicate matcher asks the predicate") { expect([1].frozen?).to eq(be_frozen.matches?([1])) }
+end
+
+describe SpinSpec::Runner do
+  context "in the order written" do
+    let(:report) { report_of([]) }
+
+    it("answers 1 when an example fails") { expect(report[0]).to eq(1) }
+    it("prints each example") { expect(report[1][0..3]).to eq(["math", "  adds", "  fails (FAILED - 1)", "  raises"]) }
+    it("explains the failure") { expect(report[1]).to include("  1) math fails", "     expected 1 to eq 2") }
+    it("counts") { expect(report[1].last).to eq("3 examples, 1 failure") }
+  end
+
+  context "with a seed" do
+    it("prints the seed first and last") do
+      lines = report_of(["--seed", "4"])[1]
+      expect(lines.first).to eq("Randomized with seed 4")
+      expect(lines.last).to eq("Randomized with seed 4")
+    end
+    it("runs every example") { expect(report_of(["--seed", "4"])[1]).to include("  adds", "  raises") }
+  end
+
+  context "filtered" do
+    it("runs the examples a name picks") do
+      status, lines = report_of(["-e", "adds"])
+      expect(status).to eq(0)
+      expect(lines).to include("  adds", "1 example, 0 failures")
+    end
+    it("says when nothing is left") { expect(report_of(["-e", "none"])[1]).to include("All examples were filtered out") }
+  end
+end

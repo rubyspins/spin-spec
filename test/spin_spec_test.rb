@@ -4,22 +4,159 @@ require "spin_spec"
 
 puts "version=#{SpinSpec::VERSION}"
 puts "init_count=#{SpinSpec.init_count}"
-puts "ascii=#{SpinSpec.label("ruby")}"
-puts "trimmed=#{SpinSpec.label("  spinel  ")}"
-puts "unicode=#{SpinSpec.label("ルビー ruby")}"
-puts "tags=#{SpinSpec.join_tags(["ruby", "", "  ", "ルビー", nil, "native"])}"
-puts "empty_tags=#{SpinSpec.join_tags([])}"
+puts
 
-begin
-  SpinSpec.label("   ")
-  puts "blank_error=missed"
-rescue ArgumentError => e
-  puts "blank_error=#{e.message}"
+describe Array do
+  it("adds") { expect([1, 2] + [3]).to eq([1, 2, 3]) }
+  it("fails on purpose") { expect([1, 2].size).to eq(3) }
+
+  context "when empty" do
+    specify("has no first") { expect([].first).to eq(nil) }
+    it("negates") { expect([]).not_to eq([1]) }
+    it("raises on purpose") { [].fetch(1) }
+  end
 end
 
-begin
-  SpinSpec.label(nil)
-  puts "nil_error=missed"
-rescue ArgumentError => e
-  puts "nil_error=#{e.message}"
+describe "hooks" do
+  before { @log = ["outer"] }
+  after { $hook_log << "after outer" }
+
+  it("sees the outer before") { expect(@log).to eq(["outer"]) }
+
+  context "nested" do
+    before { @log << "inner" }
+    after { $hook_log << "after inner" }
+
+    it("runs outer then inner") { expect(@log).to eq(["outer", "inner"]) }
+  end
+
+  context "failing hook" do
+    before { raise ArgumentError, "bad setup" }
+
+    it("is reported") { expect(1).to eq(1) }
+  end
+
+  context "failing after" do
+    after { raise "bad teardown" }
+
+    it("is reported") { expect(1).to eq(1) }
+  end
 end
+
+describe "matchers" do
+  it("eql") { expect(1).to eql(1) }
+  it("eql fails on purpose") { expect(1).to eql(1.0) }
+  it("equal and be") do
+    s = +"x"
+    expect(s).to equal(s)
+    expect(s).not_to be(+"x")
+  end
+  it("nil, truthy, falsey") do
+    expect(nil).to be_nil
+    expect(0).to be_truthy
+    expect(false).to be_falsey
+    expect(1).not_to be_nil
+  end
+  it("empty") { expect([]).to be_empty }
+  it("kinds") do
+    expect(1).to be_a(Integer)
+    expect(1).to be_kind_of(Numeric)
+    expect(1).to be_instance_of(Integer)
+    expect(1).not_to be_instance_of(Numeric)
+  end
+  it("include") do
+    expect([1, 2, 3]).to include(2, 3)
+    expect("ruby spins").to include("spin")
+    expect({ a: 1 }).to include(:a)
+  end
+  it("include fails on purpose") { expect([1, 2]).to include(2, 4) }
+  it("strings") do
+    expect("ruby").to match(/ub/)
+    expect("ruby").to start_with("ru")
+    expect("ruby").to end_with("by")
+  end
+  it("raise_error") do
+    expect { raise ArgumentError, "bad" }.to raise_error(ArgumentError)
+    expect { raise ArgumentError, "bad" }.to raise_error(ArgumentError, "bad")
+    expect { raise ArgumentError, "bad input" }.to raise_error(ArgumentError, /input/)
+    expect { [].fetch(1) }.to raise_error
+    expect { 1 }.not_to raise_error
+  end
+  it("raise_error fails on purpose") { expect { 1 }.to raise_error(KeyError) }
+  it("raise_error wrong class on purpose") { expect { raise "x" }.to raise_error(KeyError) }
+end
+
+describe "let" do
+  let(:list) { [1, 2, 3] }
+  let(:total) { list.sum }
+
+  it("reads a let") { expect(list.size).to eq(3) }
+  it("reads a let from a let") { expect(total).to eq(6) }
+  it("memoizes per example") do
+    list << 4
+    expect(list).to equal(list)
+    expect(list.size).to eq(4)
+  end
+  it("starts fresh") { expect(list.size).to eq(3) }
+  it("reads a let in a nested block") { expect([0].map { list.first }).to eq([1]) }
+  it("reads a let in an expect block") { expect { list.fetch(9) }.to raise_error(IndexError) }
+
+  context "overridden" do
+    let(:list) { [10] }
+
+    it("uses the inner let") { expect(total).to eq(10) }
+  end
+
+  context "let!" do
+    let!(:stamp) { $let_bang << "made"; 1 }
+
+    it("runs before the example") { expect($let_bang).to eq(["made"]) }
+  end
+
+  context "subject" do
+    subject { "spin" }
+
+    it("reads subject") { expect(subject).to eq("spin") }
+    it("is_expected") { is_expected.to start_with("sp") }
+  end
+
+  it("unknown name fails on purpose") { nope }
+end
+
+class Account
+  def initialize(balance) = @balance = balance
+  def valid? = @balance >= 0
+  def has_funds?(amount) = @balance >= amount
+  def inspect = "#<Account #{@balance}>"
+end
+
+describe "predicate matchers" do
+  let(:account) { Account.new(10) }
+
+  it("be_x") { expect(account).to be_valid }
+  it("be_x negated") { expect(Account.new(-1)).not_to be_valid }
+  it("have_x with arguments") { expect(account).to have_funds(5) }
+  it("in a nested block") { expect([account].map { be_valid.matches?(account) }).to eq([true]) }
+  it("fails on purpose") { expect(account).to have_funds(50) }
+  it("unknown predicate fails on purpose") { expect(account).to be_closed }
+end
+
+describe "second root" do
+  it("runs") { expect("a" * 2).to_not eq("a") }
+end
+
+$hook_log = []
+$let_bang = []
+puts "status=#{SpinSpec.run}"
+puts "after hooks: #{$hook_log.join(", ")}"
+
+puts
+puts "shuffle 42: #{SpinSpec::Shuffler.new(42).shuffle((1..10).to_a).inspect}"
+puts "shuffle 7: #{SpinSpec::Shuffler.new(7).shuffle(%w[a b c d e]).inspect}"
+puts "options: #{SpinSpec::Options.parse(["--seed", "5"]).seed}"
+begin
+  SpinSpec::Options.parse(["--bogus"])
+rescue ArgumentError => e
+  puts "bad option: #{e.message}"
+end
+puts "filters: #{SpinSpec::Options.parse(["--line", "3", "-e", "let", "--example", "x"]).description}"

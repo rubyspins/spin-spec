@@ -1,80 +1,80 @@
 # spin-spec
 
-A minimal, dependency-free Ruby gem template that works on **CRuby** (via RubyGems and Bundler) and **Spinel** (via `spin` packages and native AOT compilation) from day one.
+RSpec-style `describe` / `it` specs that run on CRuby and compile to a native binary
+with [Spinel](https://github.com/matz/spinel). No dependencies.
 
-Built on top of upstream Spinel's library workflow (`spin new mylib --lib`) with RubyGems packaging, dual-spelling `Bundler.require` support, single-initialization checks, and cross-runtime parity verification.
+```ruby
+require "spin_spec/autorun"
 
-## Quick start
+describe Array do
+  let(:list) { [1, 2, 3] }
+  before { @log = [] }
 
-### Option A: Create a sibling gem locally
+  it("has a size") { expect(list.size).to eq(3) }
 
-```sh
-./bin/new-gem spin-slug          # Ruby Spins family name
-# or any independent name:
-./bin/new-gem my-library
+  context "when pushed" do
+    before { list << 4 }
+
+    it("includes the item") { expect(list).to include(4) }
+  end
+
+  it("raises out of range") { expect { list.fetch(9) }.to raise_error(IndexError) }
+end
 ```
 
-`bin/new-gem` creates a clean sibling directory (`../spin-slug`) without touching this template checkout, copying `.git`, or inheriting credentials.
+```
+$ ruby -Ilib spec/array_spec.rb       # CRuby
+$ spinel -I lib spec/array_spec.rb && ./array_spec   # native
+Array
+  has a size
+  raises out of range
+  when pushed
+    includes the item
 
-### Option B: GitHub "Use this template"
-
-After creating your repository from this template and cloning it locally, run the one-time in-place rename:
-
-```sh
-./bin/new-gem --in-place spin-slug
+3 examples, 0 failures
 ```
 
-Then update the editable metadata in `spin-slug.gemspec`, `LICENSE`, and this `README.md`.
+Options go after the program (`./array_spec --seed 42`):
 
-### Verify both runtimes
-
-```sh
-./bin/verify
+```
+--order rand          shuffle groups and examples
+--seed N              shuffle with seed N: the same order on CRuby and Spinel
+--line N              only the example, or group, whose block starts on line N
+-e, --example TEXT    only examples whose full description contains TEXT
 ```
 
-`bin/verify` exits nonzero if any tool is missing, compilation fails, or CRuby and Spinel disagree:
+The process exits 1 when an example fails. `require "spin_spec"` without `/autorun`
+gives the DSL alone; call `SpinSpec.run($stdout, ARGV)` yourself, which prints the
+report and answers the exit status.
 
-1. Checks version agreement across `spin.toml`, `lib/spin_spec.rb`, and `spin-spec.gemspec`.
-2. Runs `ruby -Ilib test/spin_spec_test.rb` and `spin test` against the committed `test/spin_spec_test.expected` snapshot (never silently regenerating snapshots).
-3. Builds and installs the `.gem` into an isolated `GEM_HOME`/`GEM_PATH`, runs `bundle install --local` with a plain `Gemfile` (`gem "spin-spec"`, no `require:` override), asserts `Bundler.require` defines the exact constant and version, and checks both require orders execute initialization exactly once.
-4. Scaffolds an independent sibling Spinel app (`spin new consumer && spin add spin-spec --path ...`), tests each literal `require` spelling via `spin run`, and compares stdout and exit status against the installed CRuby gem.
+## What it has
 
-## Package layout (one implementation)
+- `describe`, `context`, `it`, `specify`
+- `before` and `after` (each example), inherited by nested groups
+- `let`, `let!`, `subject`, `is_expected`
+- `expect(value)` and `expect { block }` with `to`, `not_to`, `to_not`
+- Matchers: `eq`, `eql`, `equal`, `be(obj)`, `be_nil`, `be_truthy`, `be_falsey`,
+  `be_empty`, `be_a`, `be_kind_of`, `be_instance_of`, `include`, `match`,
+  `start_with`, `end_with`, `raise_error(Class, message_or_regexp)`
+- Predicate matchers: `be_valid` asks `valid?`, `have_key(:a)` asks `has_key?(:a)`.
+  Under Spinel the predicate's name must appear somewhere in the program (a `def
+  valid?`, a call): a builtin one used nowhere else, such as `be_positive`, raises
+  NoMethodError there, so write `expect(n.positive?).to be_truthy`.
 
-| File | Responsibility |
-| --- | --- |
-| `lib/spin_spec.rb` | Canonical `SpinSpec` implementation |
-| `lib/spin-spec.rb` | `require_relative "spin_spec"` for plain `Bundler.require` |
-| `spin-spec.rb` | `require_relative "lib/spin_spec"` for `spin` package default `require "spin-spec"` |
-| `spin_spec.rb` | `require_relative "lib/spin_spec"` for explicit native `require "spin_spec"` |
-| `spin.toml` | Spinel package manifest (`[package]` name and version) |
-| `spin-spec.gemspec` | RubyGems package specification (works before first git commit) |
-| `test/spin_spec_test.rb` | Pure Spinel-compilable parity test (CRuby-only tooling stays in `bin/verify`) |
+Not yet supported: `RSpec.describe`, `before(:all)`, shared examples, mocks, custom
+matchers.
 
-For single-word gem names without hyphens (for example `mylib`), `bin/new-gem` omits the redundant hyphenated forwarding files automatically.
+## Spinel version
 
-## Compatibility & tested revisions
+`let` and `subject` need [rubyspins/spinel](https://github.com/rubyspins/spinel) with
+the stored-block `method_missing` fixes (the revision `SPINEL_REV` in
+[CI](.github/workflows/ci.yml) pins). The rest works on the upstream Spinel release too.
 
-Report only verified combinations here. Distinguish upstream `matz/spinel` releases from fork builds.
+## Development
 
-| Runtime | Revision / tag | OS & arch | Compiler | Verified checks |
-| --- | --- | --- | --- | --- |
-| CRuby | `4.0.10` (`a704b7cd95`) | macOS arm64 | — | Direct test, isolated gem install, `Bundler.require`, dual-order load |
-| Spinel (fork pin) | `2026.11.29+5440` (`2cee0d012074`) | macOS arm64 | Apple clang 17.0.0 | `spin test`, sibling `--path` and `--git` consumer apps |
-| Spinel (upstream release) | `2026.11.29` (`355f03cb3c2b`) | Linux amd64, macOS arm64 | System `cc` | Configured in `.github/workflows/ci.yml` (verified in CI) |
-
-### Upstream Spinel references (pinned to `2026.11.29`)
-
-- [Library workflow (`docs/spin.md`)](https://github.com/matz/spinel/blob/355f03cb3c2b2fa2ce345dce8986419a0e8b815d/docs/spin.md#starting-a-library)
-- [Limitations (`docs/limitations.md`)](https://github.com/matz/spinel/blob/355f03cb3c2b2fa2ce345dce8986419a0e8b815d/docs/limitations.md)
-- [`require` resolution (`docs/require.md`)](https://github.com/matz/spinel/blob/355f03cb3c2b2fa2ce345dce8986419a0e8b815d/docs/require.md)
-- [Upstream contribution guidance (`CONTRIBUTING.md`)](https://github.com/matz/spinel/blob/355f03cb3c2b2fa2ce345dce8986419a0e8b815d/CONTRIBUTING.md)
-
-### Known gaps
-
-- `spin` resolves package root requires relative to the package root, while RubyGems/Bundler resolves from `lib/`. Keeping the thin root and `lib/` forwarding files bridges both worlds with one implementation.
-- Dynamic `require` expressions and runtime `$LOAD_PATH` mutations are unsupported under Spinel AOT (`--strict-require` / `spin build`); keep every `require` literal.
-- Publishing to RubyGems and `spin-index` is intentionally manual so maintainers review versions, metadata, and compatibility tables before shipping.
+`./bin/verify` runs `test/spin_spec_test.rb` on CRuby and Spinel against
+`test/spin_spec_test.expected`, then installs the gem and checks a consumer app on both.
+`./bin/spec` runs spin-spec's own specs in `spec/`, written with spin-spec, on both.
 
 ## License
 

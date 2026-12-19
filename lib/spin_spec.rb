@@ -8,29 +8,12 @@ module SpinSpec
   def self.init_count
     @init_count
   end
-
-  # Format a trimmed label with an exclamation mark.
-  # Raises ArgumentError when the input is nil or blank.
-  def self.label(name)
-    raise ArgumentError, "name must be a non-empty String" unless name.is_a?(String)
-
-    trimmed = name.strip
-    raise ArgumentError, "name must not be blank" if trimmed.empty?
-
-    trimmed.upcase + "!"
-  end
-
-  # Join non-empty tokens with a separator while preserving Unicode characters.
-  def self.join_tags(tags, separator = " · ")
-    raise ArgumentError, "tags must be an Array" unless tags.is_a?(Array)
-
-    cleaned = []
-    tags.each do |tag|
-      next if tag.nil?
-
-      text = tag.to_s.strip
-      cleaned << text unless text.empty?
-    end
-    cleaned.join(separator)
-  end
 end
+
+require_relative "spin_spec/options"
+require_relative "spin_spec/expectation"
+require_relative "spin_spec/matchers"
+require_relative "spin_spec/example"
+require_relative "spin_spec/group"
+require_relative "spin_spec/runner"
+require_relative "spin_spec/dsl"
