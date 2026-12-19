@@ -1,0 +1,96 @@
+# Public signatures of SpinSpec, written by hand. Spinel builds with `--rbs sig` trust them
+# and emit native code from them, so a wrong signature here is a wrong program there. Change
+# them with the code: bin/verify validates them and builds the parity test with them.
+#
+# The blocks of `it`, `before`, `after`, `let` and `subject` run on a SpinSpec::Example, where
+# `expect` and the matchers are.
+module SpinSpec
+  VERSION: String
+
+  # What `to` and `not_to` need from a matcher. After `expect { ... }`, actual is the block.
+  interface _Matcher
+    def matches?: (untyped actual) -> boolish
+    def failure_message: (untyped actual) -> String
+    def negated_failure_message: (untyped actual) -> String
+  end
+
+  # Where the report goes: $stdout, or anything with puts.
+  interface _Out
+    def puts: (?String line) -> untyped
+  end
+
+  # How many times the library body has run (1 once loaded, whatever the require order).
+  def self.init_count: () -> Integer
+
+  # Defines a group, as the top-level `describe` does.
+  def self.describe: (untyped description) { () -> void } -> Group
+
+  # Runs every group defined so far with the options in argv (--seed, --line, ...), prints
+  # the report, and answers the exit status: 0 when every example passed, 1 otherwise.
+  # Raises ArgumentError for an unknown option. argv holds Strings; its empty default keeps
+  # Spinel from proving that, so a tighter type here would be refused by --strict-rbs.
+  def self.run: (?_Out out, ?Array[untyped] argv) -> Integer
+
+  # An expectation that was not met.
+  class Failure < StandardError
+  end
+
+  # One `describe` or `context`.
+  class Group
+    def description: () -> String
+    def full_description: () -> String
+  end
+
+  # What `expect` answers.
+  class Target
+    def to: (_Matcher matcher) -> true
+    def not_to: (_Matcher matcher) -> true
+    def to_not: (_Matcher matcher) -> true
+  end
+
+  module Matchers
+    def eq: (untyped expected) -> _Matcher
+    def eql: (untyped expected) -> _Matcher
+    def equal: (untyped expected) -> _Matcher
+    def be: (untyped expected) -> _Matcher
+    def be_nil: () -> _Matcher
+    def be_truthy: () -> _Matcher
+    def be_falsey: () -> _Matcher
+    def be_empty: () -> _Matcher
+    def be_a: (Module klass) -> _Matcher
+    def be_kind_of: (Module klass) -> _Matcher
+    def be_instance_of: (Module klass) -> _Matcher
+    def include: (*untyped items) -> _Matcher
+    def match: (Regexp pattern) -> _Matcher
+    def start_with: (String prefix) -> _Matcher
+    def end_with: (String suffix) -> _Matcher
+    def raise_error: (?Class klass, ?(String | Regexp)? message) -> _Matcher
+  end
+
+  # The self of example, hook and let blocks. A `let` is read by its name, and other `be_x`
+  # and `have_x` names make predicate matchers: both go through method_missing.
+  class Example
+    include Matchers
+
+    def expect: (?untyped actual) ?{ () -> untyped } -> Target
+    def subject: () -> untyped
+    def is_expected: () -> Target
+    def method_missing: (Symbol name, *untyped args) -> untyped
+    def respond_to_missing?: (Symbol name, ?bool include_private) -> bool
+  end
+end
+
+# The top-level DSL.
+class Object
+  private
+
+  def describe: (untyped description) { () -> void } -> SpinSpec::Group
+  def context: (untyped description) { () -> void } -> SpinSpec::Group
+  def it: (String description) { () [self: SpinSpec::Example] -> void } -> void
+  def specify: (String description) { () [self: SpinSpec::Example] -> void } -> void
+  def before: () { () [self: SpinSpec::Example] -> void } -> void
+  def after: () { () [self: SpinSpec::Example] -> void } -> void
+  def let: (Symbol name) { () [self: SpinSpec::Example] -> untyped } -> void
+  def let!: (Symbol name) { () [self: SpinSpec::Example] -> untyped } -> void
+  def subject: () { () [self: SpinSpec::Example] -> untyped } -> void
+end
