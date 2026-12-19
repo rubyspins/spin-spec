@@ -1,9 +1,113 @@
 version=0.1.0
 init_count=1
-ascii=RUBY!
-trimmed=SPINEL!
-unicode=ルビー RUBY!
-tags=ruby · ルビー · native
-empty_tags=
-blank_error=name must not be blank
-nil_error=name must be a non-empty String
+
+Array
+  adds
+  fails on purpose (FAILED - 1)
+  when empty
+    has no first
+    negates
+    raises on purpose (FAILED - 2)
+hooks
+  sees the outer before
+  nested
+    runs outer then inner
+  failing hook
+    is reported (FAILED - 3)
+  failing after
+    is reported (FAILED - 4)
+matchers
+  eql
+  eql fails on purpose (FAILED - 5)
+  equal and be
+  nil, truthy, falsey
+  empty
+  kinds
+  include
+  include fails on purpose (FAILED - 6)
+  strings
+  raise_error
+  raise_error fails on purpose (FAILED - 7)
+  raise_error wrong class on purpose (FAILED - 8)
+let
+  reads a let
+  reads a let from a let
+  memoizes per example
+  starts fresh
+  reads a let in a nested block
+  reads a let in an expect block
+  unknown name fails on purpose (FAILED - 9)
+  overridden
+    uses the inner let
+  let!
+    runs before the example
+  subject
+    reads subject
+    is_expected
+predicate matchers
+  be_x
+  be_x negated
+  have_x with arguments
+  in a nested block
+  fails on purpose (FAILED - 10)
+  unknown predicate fails on purpose (FAILED - 11)
+describe in describe
+  inner
+    expects in a loop
+script errors
+  fail on purpose, and the run goes on (FAILED - 12)
+  raise_error
+  not_to raise_error fails on purpose (FAILED - 13)
+second root
+  runs
+
+Failures:
+
+  1) Array fails on purpose
+     expected 2 to eq 3
+
+  2) Array when empty raises on purpose
+     IndexError: index 1 outside of array bounds: 0...0
+
+  3) hooks failing hook is reported
+     ArgumentError: bad setup
+
+  4) hooks failing after is reported
+     RuntimeError: bad teardown
+
+  5) matchers eql fails on purpose
+     expected 1 to eql 1.0
+
+  6) matchers include fails on purpose
+     expected [1, 2] to include 2, 4
+
+  7) matchers raise_error fails on purpose
+     expected to raise KeyError, but nothing was raised
+
+  8) matchers raise_error wrong class on purpose
+     expected to raise KeyError, got RuntimeError: x
+
+  9) let unknown name fails on purpose
+     NameError: undefined local variable or method 'nope' for an instance of SpinSpec::Example
+
+  10) predicate matchers fails on purpose
+     expected #<Account 10> to have funds 50
+
+  11) predicate matchers unknown predicate fails on purpose
+     NoMethodError: undefined method 'closed?' for an instance of Account
+
+  12) script errors fail on purpose, and the run goes on
+     NotImplementedError: todo
+
+  13) script errors not_to raise_error fails on purpose
+     expected not to raise Exception, got NotImplementedError: todo
+
+43 examples, 13 failures
+status=1
+after hooks: after outer, after inner, after outer, after outer, after outer
+
+shuffle 42: [2, 7, 8, 3, 4, 5, 10, 9, 1, 6]
+shuffle 7: ["b", "e", "a", "d", "c"]
+options: 5
+bad option: unknown option --bogus
+filters: line 3, example "let", example "x"
