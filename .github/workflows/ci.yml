@@ -14,7 +14,7 @@ concurrency:
 permissions:
   contents: read
 env:
-  SPINEL_REV: 0c13548dfa7eaebfb0f73bd1706abb598034f478
+  SPINEL_REV: e7774c6b9c21013084e4706fbb0c659ab8979e9b
 jobs:
   cruby:
     runs-on: ubuntu-24.04

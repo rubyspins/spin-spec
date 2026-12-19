@@ -23,8 +23,9 @@ end
 ```
 
 ```
-$ ruby -Ilib spec/array_spec.rb       # CRuby
-$ spinel -I lib spec/array_spec.rb && ./array_spec   # native
+$ bundle add spin-spec
+$ bundle exec ruby spec/array_spec.rb                                # CRuby
+$ spinel -I "$(bundle show spin-spec)/lib" spec/array_spec.rb -o array_spec && ./array_spec   # native
 Array
   has a size
   raises out of range
@@ -61,14 +62,14 @@ report and answers the exit status.
   valid?`, a call): a builtin one used nowhere else, such as `be_positive`, raises
   NoMethodError there, so write `expect(n.positive?).to be_truthy`.
 
-Not yet supported: `RSpec.describe`, `before(:all)`, shared examples, mocks, custom
-matchers.
+Not yet supported: `RSpec.describe`, `before(:all)`, pending examples (`it` without a
+block, `xit`), shared examples, mocks, custom matchers.
 
 ## Spinel version
 
-`let` and `subject` need [rubyspins/spinel](https://github.com/rubyspins/spinel) with
-the stored-block `method_missing` fixes (the revision `SPINEL_REV` in
-[CI](.github/workflows/ci.yml) pins). The rest works on the upstream Spinel release too.
+Native specs need [rubyspins/spinel](https://github.com/rubyspins/spinel) at the revision
+`SPINEL_REV` in [CI](.github/workflows/ci.yml) or later: it holds fixes for nested
+`describe`, `let` and `expect { }` that upstream Spinel does not have yet.
 
 ## Development
 
