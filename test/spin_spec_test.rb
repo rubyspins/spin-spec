@@ -141,6 +141,20 @@ describe "predicate matchers" do
   it("unknown predicate fails on purpose") { expect(account).to be_closed }
 end
 
+describe "describe in describe" do
+  describe "inner" do
+    it("expects in a loop") do
+      [1, 2].each { |n| expect { raise ArgumentError, "n#{n}" }.to raise_error(ArgumentError, "n#{n}") }
+    end
+  end
+end
+
+describe "script errors" do
+  it("fail on purpose, and the run goes on") { raise NotImplementedError, "todo" }
+  it("raise_error") { expect { raise NotImplementedError, "todo" }.to raise_error(NotImplementedError) }
+  it("not_to raise_error fails on purpose") { expect { raise NotImplementedError, "todo" }.not_to raise_error }
+end
+
 describe "second root" do
   it("runs") { expect("a" * 2).to_not eq("a") }
 end

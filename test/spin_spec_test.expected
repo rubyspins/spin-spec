@@ -51,6 +51,13 @@ predicate matchers
   in a nested block
   fails on purpose (FAILED - 10)
   unknown predicate fails on purpose (FAILED - 11)
+describe in describe
+  inner
+    expects in a loop
+script errors
+  fail on purpose, and the run goes on (FAILED - 12)
+  raise_error
+  not_to raise_error fails on purpose (FAILED - 13)
 second root
   runs
 
@@ -89,7 +96,13 @@ Failures:
   11) predicate matchers unknown predicate fails on purpose
      NoMethodError: undefined method 'closed?' for an instance of Account
 
-39 examples, 11 failures
+  12) script errors fail on purpose, and the run goes on
+     NotImplementedError: todo
+
+  13) script errors not_to raise_error fails on purpose
+     expected not to raise Exception, got NotImplementedError: todo
+
+43 examples, 13 failures
 status=1
 after hooks: after outer, after inner, after outer, after outer, after outer
 

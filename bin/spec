@@ -27,4 +27,26 @@ Dir.mktmpdir("spin-spec") do |tmp|
 
     puts "PASS #{name} (#{cruby.lines.last.strip})"
   end
+
+  # Exit statuses of autorun: a failed example, a file that raises while
+  # loading and an unknown option must never look like success.
+  head = "require #{File.join(root, "lib", "spin_spec", "autorun").inspect}\n"
+  {
+    "passing" => ["describe('a') { it('b') { expect(1).to eq(1) } }", [], true],
+    "failing" => ["describe('a') { it('b') { expect(1).to eq(2) } }", [], false],
+    "broken" => ["describe('a') { it('b') { expect(1).to eq(1) } }\nraise 'broken' if ARGV.empty?", [], false],
+    "bad_option" => ["describe('a') { it('b') { expect(1).to eq(1) } }", ["--bogus"], false],
+  }.each do |name, (body, args, success)|
+    source = File.join(tmp, "exit_#{name}.rb")
+    File.write(source, "#{head}#{body}\n")
+    bin = File.join(tmp, "exit_#{name}")
+    out, status = Open3.capture2e("spinel", source, "-o", bin)
+    abort "FAIL exit status of #{name}: spinel did not compile it:\n#{out}" unless status.success?
+
+    [["CRuby", ["ruby", source]], ["native", [bin]]].each do |runtime, command|
+      out, status = Open3.capture2e(*command, *args)
+      abort "FAIL exit status of #{name} on #{runtime}: #{status.exitstatus}\n#{out}" unless status.success? == success
+    end
+    puts "PASS exit status: #{name}"
+  end
 end

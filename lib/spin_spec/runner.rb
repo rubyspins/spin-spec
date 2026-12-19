@@ -99,12 +99,12 @@ module SpinSpec
       begin
         group.before_hooks.each { |hook| example.instance_exec(&hook) }
         example.instance_exec(&block)
-      rescue StandardError => e
+      rescue StandardError, ScriptError => e
         message = failure_text(e)
       end
       group.after_hooks.each do |hook|
         example.instance_exec(&hook)
-      rescue StandardError => e
+      rescue StandardError, ScriptError => e
         message ||= failure_text(e)
       end
       indent = "  " * (group.depth + 1)

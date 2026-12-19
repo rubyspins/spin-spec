@@ -100,7 +100,7 @@ module SpinSpec
         @raised = nil
         begin
           block.call
-        rescue StandardError => e
+        rescue StandardError, ScriptError => e
           @raised = e
         end
         return false unless @raised.is_a?(@klass)
@@ -155,6 +155,6 @@ module SpinSpec
     def match(pattern) = Match.new(pattern)
     def start_with(prefix) = StartWith.new(prefix)
     def end_with(suffix) = EndWith.new(suffix)
-    def raise_error(klass = StandardError, message = nil) = RaiseError.new(klass, message)
+    def raise_error(klass = Exception, message = nil) = RaiseError.new(klass, message)
   end
 end
