@@ -155,9 +155,13 @@ describe "script errors" do
   it("not_to raise_error fails on purpose") { expect { raise NotImplementedError, "todo" }.not_to raise_error }
 end
 
-# Included at the top level: Spinel ignores `include` inside a describe block.
+# Included at the top level: Spinel ignores `include` inside a describe block. Its
+# methods see the example's lets and instance variables (a def in a group body does
+# only on CRuby).
 module Greeting
   def greet(name) = "hello #{name}"
+  def greet_lobby = greet(lobby)
+  def greet_guest = greet(@guest)
 end
 include Greeting
 
@@ -171,6 +175,11 @@ describe "helpers" do
   it("from a let") { expect(lobby).to eq("/rooms/2") }
   it("a def calling a def") { expect(message_path(1, 9)).to eq("/rooms/1/messages/9") }
   it("an included module") { expect(greet("spin")).to eq("hello spin") }
+  it("an included module reading a let") { expect(greet_lobby).to eq("hello /rooms/2") }
+  it("an included module reading an instance variable") do
+    @guest = "jz"
+    expect(greet_guest).to eq("hello jz")
+  end
 
   context "nested" do
     before { @path = path_of(3) }

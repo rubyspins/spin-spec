@@ -62,8 +62,10 @@ report and answers the exit status.
 - `let`, `let!`, `subject`, `is_expected`
 - `shared_context`/`include_context` and `shared_examples`/`include_examples`/`it_behaves_like`
   (without arguments): lets, hooks, helpers and examples written once, taken in by name.
-- Helpers: a `def` in a group body is callable from its examples, hooks, lets and nested
-  groups. It is defined on Object, so every group sees it: name helpers apart.
+- Helpers: write them in a module and `include` it at the top of the file; its methods see
+  the example's lets, instance variables and `expect`. A `def` in a group body also works,
+  from its examples, hooks, lets and nested groups, but under Spinel its self is the file's
+  main object: it reads only its arguments. Both land on Object, so every group sees them.
 - `expect(value)` and `expect { block }` with `to`, `not_to`, `to_not`
 - Matchers: `eq`, `eql`, `equal`, `be(obj)`, `be_nil`, `be_truthy`, `be_falsey`,
   `be_empty`, `be_a`, `be_kind_of`, `be_instance_of`, `include`, `match`,
@@ -74,7 +76,7 @@ report and answers the exit status.
   NoMethodError there, so write `expect(n.positive?).to be_truthy`.
 
 Not yet supported: `RSpec.describe`, `around`, `include SomeModule` inside a group under
-Spinel, which ignores it (CRuby runs it; write it at the top of the file instead), pending examples (`it` without a
+Spinel, which ignores it (write it at the top of the file), pending examples (`it` without a
 block, `xit`), arguments to shared examples, mocks, custom matchers.
 
 ## Spinel version

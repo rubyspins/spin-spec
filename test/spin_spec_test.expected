@@ -63,6 +63,8 @@ helpers
   from a let
   a def calling a def
   an included module
+  an included module reading a let
+  an included module reading an instance variable
   nested
     from a hook and a nested group
 shared
@@ -145,7 +147,7 @@ Failures:
   15) all hooks failing before(:all) nested too
      ArgumentError: no server
 
-63 examples, 15 failures, 1 error occurred outside of examples
+65 examples, 15 failures, 1 error occurred outside of examples
 status=1
 after hooks: after outer, after inner, after outer, after outer, after outer
 suite hooks: before suite, before all, after all runs anyway, after all 3000, after suite 4, after suite, added at load, after suite, added while running
