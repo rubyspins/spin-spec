@@ -1,6 +1,6 @@
 # cruby:  spin-spec's own specs on every supported CRuby, and the parity test against
 #         its .expected from 3.4 on.
-# native: bin/verify (CRuby, spin test, installed gem, consumer apps) and bin/spec
+# native: bin/verify (CRuby, spin test, RBS signatures, installed gem, consumer apps) and bin/spec
 #         (spin-spec's own specs, CRuby against native) on the rubyspins/spinel
 #         revision SPINEL_REV, built once per image.
 name: CI
@@ -60,6 +60,7 @@ jobs:
       - name: Check compiler revision
         run: test "$(git -C "$SPINEL_ROOT" rev-parse HEAD)" = "$SPINEL_REV"
       - run: echo "$SPINEL_ROOT/bin" >> "$GITHUB_PATH"
+      - run: gem install --no-document rbs
       - run: bin/verify
       - run: bin/spec
       - run: git diff --check

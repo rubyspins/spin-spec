@@ -71,10 +71,16 @@ Native specs need [rubyspins/spinel](https://github.com/rubyspins/spinel) at the
 `SPINEL_REV` in [CI](.github/workflows/ci.yml) or later: it holds fixes for nested
 `describe`, `let` and `expect { }` that upstream Spinel does not have yet.
 
+## Types
+
+The gem ships RBS signatures for the DSL and the matchers in `sig/spin_spec.rbs`. Spinel can
+build with them too: `--rbs "$(bundle show spin-spec)/sig" --strict-rbs`.
+
 ## Development
 
 `./bin/verify` runs `test/spin_spec_test.rb` on CRuby and Spinel against
-`test/spin_spec_test.expected`, then installs the gem and checks a consumer app on both.
+`test/spin_spec_test.expected`, checks the signatures (`gem install rbs`), then installs the
+gem and checks a consumer app on both.
 `./bin/spec` runs spin-spec's own specs in `spec/`, written with spin-spec, on both.
 
 ## License

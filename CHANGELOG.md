@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- RBS signatures for the DSL and the matchers in `sig/spin_spec.rbs`, shipped in the gem.
+
 ## 0.1.0 (2026-12-19)
 
 First release: `describe`/`context`/`it`, `before`/`after`, `let`/`let!`/`subject`,
