@@ -32,7 +32,8 @@ module SpinSpec
   def self.describe: (untyped description) { () -> void } -> Group
 
   # Runs every group defined so far with the options in argv (--seed, --line, ...), prints
-  # the report, and answers the exit status: 0 when every example passed, 1 otherwise.
+  # the report, and answers the exit status: 0 when no example failed (pending ones do not)
+  # and no hook outside examples raised, 1 otherwise.
   # Raises ArgumentError for an unknown option. argv holds Strings; its empty default keeps
   # Spinel from proving that, so a tighter type here would be refused by --strict-rbs.
   def self.run: (?_Out out, ?Array[untyped] argv) -> Integer

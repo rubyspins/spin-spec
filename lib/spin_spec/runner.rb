@@ -72,8 +72,8 @@ module SpinSpec
   end
 
   # Runs every group defined so far with the options in argv (Options),
-  # prints the report, and answers the exit status: 0 when every example
-  # passed, 1 otherwise.
+  # prints the report, and answers the exit status: 0 when no example
+  # failed (pending ones do not) and no hook outside examples raised, 1 otherwise.
   def self.run(out = $stdout, argv = [])
     runner = Runner.new(out, Options.parse(argv))
     runner.run(@roots, @before_suite, @after_suite)

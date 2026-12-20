@@ -44,7 +44,8 @@ Options go after the program (`./array_spec --seed 42`):
 -e, --example TEXT    only examples whose full description contains TEXT
 ```
 
-The process exits 1 when an example fails. `require "spin_spec"` without `/autorun`
+The process exits 1 when an example fails or a `before(:suite)`, `after(:suite)` or
+`after(:all)` hook raises; pending examples do not fail it. `require "spin_spec"` without `/autorun`
 gives the DSL alone; call `SpinSpec.run($stdout, ARGV)` yourself, which prints the
 report and answers the exit status.
 
@@ -82,9 +83,9 @@ report and answers the exit status.
   valid?`, a call): a builtin one used nowhere else, such as `be_positive`, raises
   NoMethodError there, so write `expect(n.positive?).to be_truthy`.
 
-Not yet supported: `RSpec.describe`, `around`, `include SomeModule` inside a group under
-Spinel, which ignores it (write it at the top of the file), `pending` (the RSpec one that expects
-a failure), `xdescribe`, arguments to shared examples, mocks, custom matchers.
+Not yet supported: `RSpec.describe`, `around`, `xdescribe`, `pending` (the RSpec one that
+expects a failure), arguments to shared examples, mocks, custom matchers, and under Spinel
+`include SomeModule` inside a group, which Spinel ignores: write it at the top of the file.
 
 ## Spinel version
 
