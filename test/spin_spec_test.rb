@@ -155,6 +155,30 @@ describe "script errors" do
   it("not_to raise_error fails on purpose") { expect { raise NotImplementedError, "todo" }.not_to raise_error }
 end
 
+# Included at the top level: Spinel ignores `include` inside a describe block.
+module Greeting
+  def greet(name) = "hello #{name}"
+end
+include Greeting
+
+describe "helpers" do
+  def path_of(room) = "/rooms/#{room}"
+  def message_path(room, id) = "#{path_of(room)}/messages/#{id}"
+
+  let(:lobby) { path_of(2) }
+
+  it("calls a def of its group") { expect(path_of(1)).to eq("/rooms/1") }
+  it("from a let") { expect(lobby).to eq("/rooms/2") }
+  it("a def calling a def") { expect(message_path(1, 9)).to eq("/rooms/1/messages/9") }
+  it("an included module") { expect(greet("spin")).to eq("hello spin") }
+
+  context "nested" do
+    before { @path = path_of(3) }
+
+    it("from a hook and a nested group") { expect([@path, path_of(4)]).to eq(["/rooms/3", "/rooms/4"]) }
+  end
+end
+
 before(:suite) { $suite_log << "before suite" }
 after(:suite) { $suite_log << "after suite #{$suite_log.size}" }
 SpinSpec.after_suite { $suite_log << "after suite, added at load" }

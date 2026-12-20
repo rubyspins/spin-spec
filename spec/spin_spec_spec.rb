@@ -140,3 +140,15 @@ describe SpinSpec::Runner do
     it("says when nothing is left") { expect(report_of(["-e", "none"])[1]).to include("All examples were filtered out") }
   end
 end
+
+describe "a group's helpers" do
+  def doubled(n) = n * 2
+
+  let(:four) { doubled(2) }
+
+  it("reach its examples and lets") { expect([doubled(1), four]).to eq([2, 4]) }
+
+  context "nested" do
+    it("reach nested groups") { expect(doubled(3)).to eq(6) }
+  end
+end

@@ -6,6 +6,8 @@
 - `before(:all)`/`after(:all)` (also `:context`) once per group, sharing instance variables
   with its examples, and `before(:suite)`/`after(:suite)` with `SpinSpec.before_suite` and
   `SpinSpec.after_suite`. Errors outside examples are reported and fail the run.
+- Helpers: a `def` in a group body is callable from its examples, hooks, lets and nested
+  groups, and so are the methods of a module included at the top of the file.
 
 ## 0.1.0 (2026-12-19)
 
