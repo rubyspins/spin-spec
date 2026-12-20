@@ -155,14 +155,59 @@ describe "script errors" do
   it("not_to raise_error fails on purpose") { expect { raise NotImplementedError, "todo" }.not_to raise_error }
 end
 
+before(:suite) { $suite_log << "before suite" }
+after(:suite) { $suite_log << "after suite #{$suite_log.size}" }
+SpinSpec.after_suite { $suite_log << "after suite, added at load" }
+
+describe "all hooks" do
+  before(:all) do
+    @port = 3000
+    $suite_log << "before all"
+  end
+  after(:all) { $suite_log << "after all #{@port}" }
+  before { @port += 1 }
+
+  it("sees what before(:all) set") { expect(@port).to eq(3001) }
+  it("starts from it again") { expect(@port).to eq(3001) }
+  it("adds an after(:suite) while running") do
+    SpinSpec.after_suite { $suite_log << "after suite, added while running" }
+    expect($suite_log).to eq(["before suite", "before all"])
+  end
+
+  context "nested" do
+    before(:context) { @host = "localhost" }
+
+    it("sees both") { expect([@host, @port]).to eq(["localhost", 3001]) }
+  end
+
+  context "failing before(:all)" do
+    before(:all) { raise ArgumentError, "no server" }
+    after(:all) { $suite_log << "after all runs anyway" }
+
+    it("fails every example on purpose") { expect(1).to eq(1) }
+
+    context "nested" do
+      it("too") { expect(1).to eq(1) }
+    end
+  end
+
+  context "failing after(:all)" do
+    after(:all) { raise "stop failed" }
+
+    it("passes, and the error is reported apart") { expect(1).to eq(1) }
+  end
+end
+
 describe "second root" do
   it("runs") { expect("a" * 2).to_not eq("a") }
 end
 
 $hook_log = []
 $let_bang = []
+$suite_log = []
 puts "status=#{SpinSpec.run}"
 puts "after hooks: #{$hook_log.join(", ")}"
+puts "suite hooks: #{$suite_log.join(", ")}"
 
 puts
 puts "shuffle 42: #{SpinSpec::Shuffler.new(42).shuffle((1..10).to_a).inspect}"
@@ -172,5 +217,10 @@ begin
   SpinSpec::Options.parse(["--bogus"])
 rescue ArgumentError => e
   puts "bad option: #{e.message}"
+end
+begin
+  before(:bogus) { 1 }
+rescue ArgumentError => e
+  puts "bad scope: #{e.message}"
 end
 puts "filters: #{SpinSpec::Options.parse(["--line", "3", "-e", "let", "--example", "x"]).description}"

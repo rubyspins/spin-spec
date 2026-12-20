@@ -3,7 +3,7 @@
 module SpinSpec
   # One `describe` or `context` block: its examples and nested groups.
   class Group
-    attr_reader :description, :parent, :children, :examples, :line
+    attr_reader :description, :parent, :children, :examples, :line, :before_alls, :after_alls
 
     def initialize(description, parent, line = 0)
       @description = description
@@ -13,6 +13,8 @@ module SpinSpec
       @examples = []
       @befores = []
       @afters = []
+      @before_alls = []
+      @after_alls = []
       @lets = {}
     end
 
@@ -39,6 +41,14 @@ module SpinSpec
 
     def add_after(block)
       @afters << block
+    end
+
+    def add_before_all(block)
+      @before_alls << block
+    end
+
+    def add_after_all(block)
+      @after_alls << block
     end
 
     def add_let(name, block)

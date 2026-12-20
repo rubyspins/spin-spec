@@ -58,8 +58,25 @@ script errors
   fail on purpose, and the run goes on (FAILED - 12)
   raise_error
   not_to raise_error fails on purpose (FAILED - 13)
+all hooks
+  sees what before(:all) set
+  starts from it again
+  adds an after(:suite) while running
+  nested
+    sees both
+  failing before(:all)
+    fails every example on purpose (FAILED - 14)
+    nested
+      too (FAILED - 15)
+  failing after(:all)
+    passes, and the error is reported apart
 second root
   runs
+
+Errors outside examples:
+
+  1) after(:all) of all hooks failing after(:all)
+     RuntimeError: stop failed
 
 Failures:
 
@@ -102,12 +119,20 @@ Failures:
   13) script errors not_to raise_error fails on purpose
      expected not to raise Exception, got NotImplementedError: todo
 
-43 examples, 13 failures
+  14) all hooks failing before(:all) fails every example on purpose
+     ArgumentError: no server
+
+  15) all hooks failing before(:all) nested too
+     ArgumentError: no server
+
+50 examples, 15 failures, 1 error occurred outside of examples
 status=1
 after hooks: after outer, after inner, after outer, after outer, after outer
+suite hooks: before suite, before all, after all runs anyway, after all 3000, after suite 4, after suite, added at load, after suite, added while running
 
 shuffle 42: [2, 7, 8, 3, 4, 5, 10, 9, 1, 6]
 shuffle 7: ["b", "e", "a", "d", "c"]
 options: 5
 bad option: unknown option --bogus
+bad scope: unknown hook scope :bogus
 filters: line 3, example "let", example "x"

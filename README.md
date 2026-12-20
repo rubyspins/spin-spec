@@ -52,6 +52,13 @@ report and answers the exit status.
 
 - `describe`, `context`, `it`, `specify`
 - `before` and `after` (each example), inherited by nested groups
+- `before(:all)` and `after(:all)` (or `:context`): once around a group; examples start
+  with the instance variables `before(:all)` set. When it raises, the group's examples fail
+  with its error. `after(:all)` always runs.
+- `before(:suite)` and `after(:suite)`, or `SpinSpec.before_suite { }` and
+  `SpinSpec.after_suite { }`: once around the run, only if an example runs. An
+  `after_suite` added while the examples run (say, by the example that started a server)
+  runs too.
 - `let`, `let!`, `subject`, `is_expected`
 - `expect(value)` and `expect { block }` with `to`, `not_to`, `to_not`
 - Matchers: `eq`, `eql`, `equal`, `be(obj)`, `be_nil`, `be_truthy`, `be_falsey`,
@@ -62,7 +69,7 @@ report and answers the exit status.
   valid?`, a call): a builtin one used nowhere else, such as `be_positive`, raises
   NoMethodError there, so write `expect(n.positive?).to be_truthy`.
 
-Not yet supported: `RSpec.describe`, `before(:all)`, pending examples (`it` without a
+Not yet supported: `RSpec.describe`, `around`, pending examples (`it` without a
 block, `xit`), shared examples, mocks, custom matchers.
 
 ## Spinel version

@@ -22,6 +22,12 @@ module SpinSpec
   # How many times the library body has run (1 once loaded, whatever the require order).
   def self.init_count: () -> Integer
 
+  # A block to run once before the first example, when any runs. `before(:suite)` adds one.
+  def self.before_suite: () { () -> void } -> void
+
+  # A block to run once after the last example, even one added while the examples run.
+  def self.after_suite: () { () -> void } -> void
+
   # Defines a group, as the top-level `describe` does.
   def self.describe: (untyped description) { () -> void } -> Group
 
@@ -88,8 +94,12 @@ class Object
   def context: (untyped description) { () -> void } -> SpinSpec::Group
   def it: (String description) { () [self: SpinSpec::Example] -> void } -> void
   def specify: (String description) { () [self: SpinSpec::Example] -> void } -> void
-  def before: () { () [self: SpinSpec::Example] -> void } -> void
-  def after: () { () [self: SpinSpec::Example] -> void } -> void
+  # scope :each (the default) or :example runs the block around each example; :all or
+  # :context once around the group, its instance variables copied into each example; :suite
+  # once around the run, with self the object that defined it. Any other scope raises
+  # ArgumentError.
+  def before: (?Symbol scope) { () [self: SpinSpec::Example] -> void } -> void
+  def after: (?Symbol scope) { () [self: SpinSpec::Example] -> void } -> void
   def let: (Symbol name) { () [self: SpinSpec::Example] -> untyped } -> void
   def let!: (Symbol name) { () [self: SpinSpec::Example] -> untyped } -> void
   def subject: () { () [self: SpinSpec::Example] -> untyped } -> void

@@ -18,12 +18,13 @@ def specify(description, &block)
   SpinSpec.current_group.add_example(description, block)
 end
 
-def before(&block)
-  SpinSpec.current_group.add_before(block)
+# scope is :each (or :example), :all (or :context) or :suite.
+def before(scope = :each, &block)
+  SpinSpec.add_hook(:before, scope, block)
 end
 
-def after(&block)
-  SpinSpec.current_group.add_after(block)
+def after(scope = :each, &block)
+  SpinSpec.add_hook(:after, scope, block)
 end
 
 def let(name, &block)

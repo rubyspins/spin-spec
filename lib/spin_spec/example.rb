@@ -24,6 +24,13 @@ module SpinSpec
       Target.new(subject)
     end
 
+    # Copies the instance variables a before(:all) hook set on other.
+    def __take_ivars(other)
+      other.instance_variables.each do |name|
+        instance_variable_set(name, other.instance_variable_get(name)) unless name.to_s.start_with?("@__")
+      end
+    end
+
     def __let_value(name)
       return @__lets[name] if @__lets.key?(name)
 
