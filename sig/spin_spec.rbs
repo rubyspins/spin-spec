@@ -22,17 +22,28 @@ module SpinSpec
   # How many times the library body has run (1 once loaded, whatever the require order).
   def self.init_count: () -> Integer
 
+  # A block to run once before the first example, when any runs. `before(:suite)` adds one.
+  def self.before_suite: () { () -> void } -> void
+
+  # A block to run once after the last example, even one added while the examples run.
+  def self.after_suite: () { () -> void } -> void
+
   # Defines a group, as the top-level `describe` does.
   def self.describe: (untyped description) { () -> void } -> Group
 
   # Runs every group defined so far with the options in argv (--seed, --line, ...), prints
-  # the report, and answers the exit status: 0 when every example passed, 1 otherwise.
+  # the report, and answers the exit status: 0 when no example failed (pending ones do not)
+  # and no hook outside examples raised, 1 otherwise.
   # Raises ArgumentError for an unknown option. argv holds Strings; its empty default keeps
   # Spinel from proving that, so a tighter type here would be refused by --strict-rbs.
   def self.run: (?_Out out, ?Array[untyped] argv) -> Integer
 
   # An expectation that was not met.
   class Failure < StandardError
+  end
+
+  # Raised by `skip`: the example stops and is reported as pending.
+  class Skipped < StandardError
   end
 
   # One `describe` or `context`.
@@ -43,16 +54,19 @@ module SpinSpec
 
   # What `expect` answers.
   class Target
-    def to: (_Matcher matcher) -> true
-    def not_to: (_Matcher matcher) -> true
-    def to_not: (_Matcher matcher) -> true
+    # message, when given, replaces the matcher's failure message.
+    def to: (_Matcher matcher, ?String? message) -> true
+    def not_to: (_Matcher matcher, ?String? message) -> true
+    def to_not: (_Matcher matcher, ?String? message) -> true
   end
 
   module Matchers
     def eq: (untyped expected) -> _Matcher
     def eql: (untyped expected) -> _Matcher
     def equal: (untyped expected) -> _Matcher
-    def be: (untyped expected) -> _Matcher
+    # be(obj) is the same object as obj; `be` alone compares: `be > 0`.
+    def be: () -> BeOperand
+          | (untyped expected) -> _Matcher
     def be_nil: () -> _Matcher
     def be_truthy: () -> _Matcher
     def be_falsey: () -> _Matcher
@@ -65,6 +79,30 @@ module SpinSpec
     def start_with: (String prefix) -> _Matcher
     def end_with: (String suffix) -> _Matcher
     def raise_error: (?Class klass, ?(String | Regexp)? message) -> _Matcher
+    def contain_exactly: (*untyped items) -> _Matcher
+    def match_array: (Array[untyped] items) -> _Matcher
+    def satisfy: (?String description) { (untyped actual) -> untyped } -> _Matcher
+    # A value may be a matcher. Under Spinel each name must be a method the program calls
+    # or defines.
+    def have_attributes: (Hash[Symbol, untyped] expected) -> _Matcher
+    def be_between: (untyped min, untyped max) -> _Matcher
+    def be_within: (Numeric delta) -> BeWithin
+
+    # What `be_within(delta)` answers: a matcher once given `of(expected)`.
+    class BeWithin
+      def of: (Numeric expected) -> self
+      def matches?: (Numeric actual) -> bool
+      def failure_message: (untyped actual) -> String
+      def negated_failure_message: (untyped actual) -> String
+    end
+
+    # What `be` alone answers.
+    class BeOperand
+      def <: (untyped expected) -> _Matcher
+      def <=: (untyped expected) -> _Matcher
+      def >: (untyped expected) -> _Matcher
+      def >=: (untyped expected) -> _Matcher
+    end
   end
 
   # The self of example, hook and let blocks. A `let` is read by its name, and other `be_x`
@@ -75,6 +113,7 @@ module SpinSpec
     def expect: (?untyped actual) ?{ () -> untyped } -> Target
     def subject: () -> untyped
     def is_expected: () -> Target
+    def skip: (?String reason) -> bot
     def method_missing: (Symbol name, *untyped args) -> untyped
     def respond_to_missing?: (Symbol name, ?bool include_private) -> bool
   end
@@ -86,11 +125,29 @@ class Object
 
   def describe: (untyped description) { () -> void } -> SpinSpec::Group
   def context: (untyped description) { () -> void } -> SpinSpec::Group
-  def it: (String description) { () [self: SpinSpec::Example] -> void } -> void
-  def specify: (String description) { () [self: SpinSpec::Example] -> void } -> void
-  def before: () { () [self: SpinSpec::Example] -> void } -> void
-  def after: () { () [self: SpinSpec::Example] -> void } -> void
+  # Without a block, the example is pending.
+  def it: (String description) ?{ () [self: SpinSpec::Example] -> void } -> void
+  def specify: (String description) ?{ () [self: SpinSpec::Example] -> void } -> void
+  def xit: (String description) ?{ () [self: SpinSpec::Example] -> void } -> void
+  # scope :each (the default) or :example runs the block around each example; :all or
+  # :context once around the group, its instance variables copied into each example; :suite
+  # once around the run, with self the object that defined it. Any other scope raises
+  # ArgumentError.
+  def before: (?Symbol scope) { () [self: SpinSpec::Example] -> void } -> void
+  def after: (?Symbol scope) { () [self: SpinSpec::Example] -> void } -> void
   def let: (Symbol name) { () [self: SpinSpec::Example] -> untyped } -> void
   def let!: (Symbol name) { () [self: SpinSpec::Example] -> untyped } -> void
   def subject: () { () [self: SpinSpec::Example] -> untyped } -> void
+
+  # A block of lets, hooks, helpers or examples kept under name, as written in a group.
+  def shared_context: (String name) { () -> void } -> void
+  def shared_examples: (String name) { () -> void } -> void
+
+  # Runs the shared block named name in the current group. Raises ArgumentError for an
+  # unknown name.
+  def include_context: (String name) -> void
+  def include_examples: (String name) -> void
+
+  # The shared examples named name, in a nested group "behaves like name".
+  def it_behaves_like: (String name) -> SpinSpec::Group
 end

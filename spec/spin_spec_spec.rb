@@ -27,6 +27,37 @@ def report_of(argv)
   [status, out.lines]
 end
 
+# A group with an example of each kind of pending and one passing.
+def pending_report
+  group = SpinSpec::Group.new("todo", nil, 1)
+  group.add_example("later", nil)
+  group.add_example("skipped", proc { skip "flaky" })
+  group.add_example("passes", proc { expect(1).to eq(1) })
+  out = Capture.new
+  status = SpinSpec::Runner.new(out, SpinSpec::Options.parse([])).run([group])
+  [status, out.lines]
+end
+
+# A group of one passing example, run with argv and the given suite hooks.
+# (Its proc is made here: Spinel cannot run a proc made in a let as an example.)
+def suite_report(argv, before_suite, after_suite)
+  group = SpinSpec::Group.new("server", nil, 1)
+  group.add_example("answers", proc { expect(1).to eq(1) })
+  out = Capture.new
+  status = SpinSpec::Runner.new(out, SpinSpec::Options.parse(argv)).run([group], before_suite, after_suite)
+  [status, out.lines]
+end
+
+# The report of a run whose suite hooks log to log.
+def logged_report(argv, log)
+  suite_report(argv, [proc { log << "before" }], [proc { log << "after" }])
+end
+
+# The report of a run whose before(:suite) raises.
+def broken_suite_report
+  suite_report([], [proc { raise "no port" }], [])
+end
+
 describe SpinSpec::Options do
   it("runs in the order written by default") { expect(SpinSpec::Options.parse([]).random?).to be_falsey }
   it("reads a seed") { expect(SpinSpec::Options.parse(["--seed", "12"]).seed).to eq(12) }
@@ -63,6 +94,13 @@ describe SpinSpec::Matchers do
     matcher.matches?(proc { raise ArgumentError, "no" })
     expect(matcher.failure_message(nil)).to eq("expected to raise KeyError, got ArgumentError: no")
   end
+  it("contain_exactly counts repeats") { expect(contain_exactly(1, 1).matches?([1])).to be_falsey }
+  it("be_within needs of") { expect { be_within(1).matches?(1) }.to raise_error(ArgumentError, "be_within needs .of(expected)") }
+  it("be_between explains a failure") { expect(be_between(1, 2).failure_message(3)).to eq("expected 3 to be between 1 and 2 (inclusive)") }
+  it("a comparison explains a failure") { expect((be < 1).failure_message(3)).to eq("expected 3 to be < 1") }
+  it("a message replaces the failure message") do
+    expect { expect(1).to eq(2), "one is not two" }.to raise_error(SpinSpec::Failure, "one is not two")
+  end
   it("a predicate matcher asks the predicate") { expect([1].frozen?).to eq(be_frozen.matches?([1])) }
 end
 
@@ -85,6 +123,41 @@ describe SpinSpec::Runner do
     it("runs every example") { expect(report_of(["--seed", "4"])[1]).to include("  adds", "  raises") }
   end
 
+  context "with pending examples" do
+    let(:report) { pending_report }
+
+    it("answers 0") { expect(report[0]).to eq(0) }
+    it("marks them") { expect(report[1][1..2]).to eq(["  later (PENDING: Not yet implemented)", "  skipped (PENDING: flaky)"]) }
+    it("lists them") { expect(report[1]).to include("  1) todo later", "     # Not yet implemented", "  2) todo skipped", "     # flaky") }
+    it("counts them") { expect(report[1].last).to eq("3 examples, 0 failures, 2 pending") }
+  end
+
+  context "with suite hooks" do
+    let(:log) { [] }
+
+    it("runs them around the examples") do
+      expect(logged_report([], log)[0]).to eq(0)
+      expect(log).to eq(["before", "after"])
+    end
+    it("skips them when no example runs") do
+      logged_report(["-e", "none"], log)
+      expect(log).to eq([])
+    end
+  end
+
+  context "with a failing before(:suite)" do
+    let(:report) { broken_suite_report }
+
+    it("runs no example and answers 1") do
+      expect(report[0]).to eq(1)
+      expect(report[1]).not_to include("server")
+    end
+    it("reports the error") do
+      expect(report[1]).to include("  1) before(:suite)", "     RuntimeError: no port")
+      expect(report[1].last).to eq("0 examples, 0 failures, 1 error occurred outside of examples")
+    end
+  end
+
   context "filtered" do
     it("runs the examples a name picks") do
       status, lines = report_of(["-e", "adds"])
@@ -93,4 +166,27 @@ describe SpinSpec::Runner do
     end
     it("says when nothing is left") { expect(report_of(["-e", "none"])[1]).to include("All examples were filtered out") }
   end
+end
+
+describe "a group's helpers" do
+  def doubled(n) = n * 2
+
+  let(:four) { doubled(2) }
+
+  it("reach its examples and lets") { expect([doubled(1), four]).to eq([2, 4]) }
+
+  context "nested" do
+    it("reach nested groups") { expect(doubled(3)).to eq(6) }
+  end
+end
+
+shared_examples "a counter" do
+  it("starts at zero") { expect(counter.size).to eq(0) }
+end
+
+describe "shared examples" do
+  let(:counter) { [] }
+
+  it_behaves_like "a counter"
+  include_examples "a counter"
 end

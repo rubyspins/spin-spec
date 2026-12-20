@@ -3,6 +3,19 @@
 ## Unreleased
 
 - RBS signatures for the DSL and the matchers in `sig/spin_spec.rbs`, shipped in the gem.
+- `before(:all)`/`after(:all)` (also `:context`) once per group, sharing instance variables
+  with its examples, and `before(:suite)`/`after(:suite)` with `SpinSpec.before_suite` and
+  `SpinSpec.after_suite`. Errors outside examples are reported and fail the run.
+- Helpers: the methods of a module included at the top of the file, and a `def` in a group
+  body (under Spinel, one that reads only its arguments), are callable from examples, hooks,
+  lets and nested groups.
+- `shared_context`/`include_context`, `shared_examples`/`include_examples` and
+  `it_behaves_like`, without arguments.
+- Pending examples: `it` without a block, `xit`, and `skip "reason"` inside an example.
+  The report lists and counts them.
+- Matchers `contain_exactly`, `match_array`, `satisfy`, `have_attributes`, `be_between`,
+  `be_within(delta).of(x)` and `be >`/`>=`/`<`/`<=`, and a custom failure message:
+  `expect(x).to eq(y), "message"`.
 
 ## 0.1.0 (2026-12-19)
 

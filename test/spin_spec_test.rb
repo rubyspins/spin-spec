@@ -84,6 +84,43 @@ describe "matchers" do
   end
   it("raise_error fails on purpose") { expect { 1 }.to raise_error(KeyError) }
   it("raise_error wrong class on purpose") { expect { raise "x" }.to raise_error(KeyError) }
+  it("contain_exactly and match_array") do
+    expect([3, 1, 2, 1]).to contain_exactly(1, 1, 2, 3)
+    expect([1, 2]).not_to contain_exactly(1, 2, 2)
+    expect([1, 2, 3]).not_to contain_exactly(1, 2)
+    expect(%w[b a]).to match_array(%w[a b])
+  end
+  it("contain_exactly fails on purpose") { expect([1, 2]).to contain_exactly(2, 3) }
+  it("satisfy") do
+    expect(4).to satisfy { |n| n.even? }
+    expect(3).not_to satisfy("be even") { |n| n.even? }
+  end
+  it("satisfy fails on purpose") { expect(3).to satisfy("be even") { |n| n.even? } }
+  it("have_attributes") do
+    expect(Point.new(1, 2)).to have_attributes(x: 1, y: 2)
+    expect(Point.new(1, 2)).to have_attributes(y: be_between(1, 3))
+    expect(Point.new(1, 2)).not_to have_attributes(x: 2)
+  end
+  it("have_attributes fails on purpose") { expect(Point.new(1, 2)).to have_attributes(x: 1, y: 5) }
+  it("be_between") do
+    expect(5).to be_between(1, 5)
+    expect(0).not_to be_between(1, 5)
+  end
+  it("be_within") do
+    expect(617.5).to be_within(2).of(618)
+    expect(615).not_to be_within(2).of(618)
+  end
+  it("be_within fails on purpose") { expect(10).to be_within(1).of(5) }
+  it("be with an operator") do
+    expect(1).to be > 0
+    expect(1).to be >= 1
+    expect(1).to be < 2
+    expect(2).to be <= 2
+    expect(1).not_to be > 1
+  end
+  it("be with an operator fails on purpose") { expect(0).to be > 0 }
+  it("a message replaces the failure message, on purpose") { expect("500").to eq("200"), "GET / failed" }
+  it("a message for not_to, on purpose") { expect("500").not_to eq("500"), "server error" }
 end
 
 describe "let" do
@@ -123,6 +160,17 @@ describe "let" do
   it("unknown name fails on purpose") { nope }
 end
 
+class Point
+  attr_reader :x, :y
+
+  def initialize(x, y)
+    @x = x
+    @y = y
+  end
+
+  def inspect = "#<Point #{@x},#{@y}>"
+end
+
 class Account
   def initialize(balance) = @balance = balance
   def valid? = @balance >= 0
@@ -155,14 +203,148 @@ describe "script errors" do
   it("not_to raise_error fails on purpose") { expect { raise NotImplementedError, "todo" }.not_to raise_error }
 end
 
+# Included at the top level: Spinel ignores `include` inside a describe block. Its
+# methods see the example's lets and instance variables (a def in a group body does
+# only on CRuby).
+module Greeting
+  def greet(name) = "hello #{name}"
+  def greet_lobby = greet(lobby)
+  def greet_guest = greet(@guest)
+end
+include Greeting
+
+describe "helpers" do
+  def path_of(room) = "/rooms/#{room}"
+  def message_path(room, id) = "#{path_of(room)}/messages/#{id}"
+
+  let(:lobby) { path_of(2) }
+
+  it("calls a def of its group") { expect(path_of(1)).to eq("/rooms/1") }
+  it("from a let") { expect(lobby).to eq("/rooms/2") }
+  it("a def calling a def") { expect(message_path(1, 9)).to eq("/rooms/1/messages/9") }
+  it("an included module") { expect(greet("spin")).to eq("hello spin") }
+  it("an included module reading a let") { expect(greet_lobby).to eq("hello /rooms/2") }
+  it("an included module reading an instance variable") do
+    @guest = "jz"
+    expect(greet_guest).to eq("hello jz")
+  end
+
+  context "nested" do
+    before { @path = path_of(3) }
+
+    it("from a hook and a nested group") { expect([@path, path_of(4)]).to eq(["/rooms/3", "/rooms/4"]) }
+  end
+end
+
+shared_context "signed in" do
+  let(:user) { "david" }
+  before { @cookie = "#{cookie_name}=#{user}" }
+  def cookie_name = "session"
+end
+
+shared_examples "a list" do
+  it("has a size") { expect(list.size).to eq(list.length) }
+  it("can be empty") { expect(list.take(0)).to be_empty }
+end
+
+describe "shared" do
+  include_context "signed in"
+
+  it("takes in lets and hooks") { expect(@cookie).to eq("session=david") }
+  it("and helpers") { expect(cookie_name).to eq("session") }
+
+  context "overriding a let" do
+    let(:user) { "jason" }
+
+    it("uses the inner let") { expect(@cookie).to eq("session=jason") }
+  end
+
+  context "an Array" do
+    let(:list) { [1, 2] }
+
+    it_behaves_like "a list"
+  end
+
+  context "a String's chars" do
+    let(:list) { "ab".chars }
+
+    include_examples "a list"
+  end
+
+  it("refuses an unknown name") { expect { include_context "nope" }.to raise_error(ArgumentError, 'no shared context or examples named "nope"') }
+end
+
+before(:suite) { $suite_log << "before suite" }
+after(:suite) { $suite_log << "after suite #{$suite_log.size}" }
+SpinSpec.after_suite { $suite_log << "after suite, added at load" }
+
+describe "all hooks" do
+  before(:all) do
+    @port = 3000
+    $suite_log << "before all"
+  end
+  after(:all) { $suite_log << "after all #{@port}" }
+  before { @port += 1 }
+
+  it("sees what before(:all) set") { expect(@port).to eq(3001) }
+  it("starts from it again") { expect(@port).to eq(3001) }
+  it("adds an after(:suite) while running") do
+    SpinSpec.after_suite { $suite_log << "after suite, added while running" }
+    expect($suite_log).to eq(["before suite", "before all"])
+  end
+
+  context "nested" do
+    before(:context) { @host = "localhost" }
+
+    it("sees both") { expect([@host, @port]).to eq(["localhost", 3001]) }
+  end
+
+  context "failing before(:all)" do
+    before(:all) { raise ArgumentError, "no server" }
+    after(:all) { $suite_log << "after all runs anyway" }
+
+    it("fails every example on purpose") { expect(1).to eq(1) }
+
+    context "nested" do
+      it("too") { expect(1).to eq(1) }
+    end
+  end
+
+  context "failing after(:all)" do
+    after(:all) { raise "stop failed" }
+
+    it("passes, and the error is reported apart") { expect(1).to eq(1) }
+  end
+end
+
+describe "pending" do
+  after { $hook_log << "after skip" }
+
+  it "has no block yet"
+  xit("is skipped with xit") { expect(1).to eq(2) }
+  it("skips with a reason") do
+    skip "needs the native binary" if 1 > 0
+    expect(1).to eq(2)
+  end
+  it("skips without one") { skip }
+  it("still fails on purpose when a hook fails after skip") do
+    $fail_after_skip = true
+    skip "later"
+  end
+  after { raise "teardown" if $fail_after_skip }
+end
+
 describe "second root" do
   it("runs") { expect("a" * 2).to_not eq("a") }
 end
 
 $hook_log = []
 $let_bang = []
+$suite_log = []
+$fail_after_skip = false
 puts "status=#{SpinSpec.run}"
 puts "after hooks: #{$hook_log.join(", ")}"
+puts "suite hooks: #{$suite_log.join(", ")}"
 
 puts
 puts "shuffle 42: #{SpinSpec::Shuffler.new(42).shuffle((1..10).to_a).inspect}"
@@ -172,5 +354,10 @@ begin
   SpinSpec::Options.parse(["--bogus"])
 rescue ArgumentError => e
   puts "bad option: #{e.message}"
+end
+begin
+  before(:bogus) { 1 }
+rescue ArgumentError => e
+  puts "bad scope: #{e.message}"
 end
 puts "filters: #{SpinSpec::Options.parse(["--line", "3", "-e", "let", "--example", "x"]).description}"
