@@ -24,6 +24,11 @@ module SpinSpec
       Target.new(subject)
     end
 
+    # Stops the example and reports it as pending, with reason.
+    def skip(reason = "No reason given")
+      raise Skipped, reason
+    end
+
     # Copies the instance variables a before(:all) hook set on other.
     def __take_ivars(other)
       other.instance_variables.each do |name|

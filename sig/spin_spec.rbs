@@ -41,6 +41,10 @@ module SpinSpec
   class Failure < StandardError
   end
 
+  # Raised by `skip`: the example stops and is reported as pending.
+  class Skipped < StandardError
+  end
+
   # One `describe` or `context`.
   class Group
     def description: () -> String
@@ -81,6 +85,7 @@ module SpinSpec
     def expect: (?untyped actual) ?{ () -> untyped } -> Target
     def subject: () -> untyped
     def is_expected: () -> Target
+    def skip: (?String reason) -> bot
     def method_missing: (Symbol name, *untyped args) -> untyped
     def respond_to_missing?: (Symbol name, ?bool include_private) -> bool
   end
@@ -92,8 +97,10 @@ class Object
 
   def describe: (untyped description) { () -> void } -> SpinSpec::Group
   def context: (untyped description) { () -> void } -> SpinSpec::Group
-  def it: (String description) { () [self: SpinSpec::Example] -> void } -> void
-  def specify: (String description) { () [self: SpinSpec::Example] -> void } -> void
+  # Without a block, the example is pending.
+  def it: (String description) ?{ () [self: SpinSpec::Example] -> void } -> void
+  def specify: (String description) ?{ () [self: SpinSpec::Example] -> void } -> void
+  def xit: (String description) ?{ () [self: SpinSpec::Example] -> void } -> void
   # scope :each (the default) or :example runs the block around each example; :all or
   # :context once around the group, its instance variables copied into each example; :suite
   # once around the run, with self the object that defined it. Any other scope raises

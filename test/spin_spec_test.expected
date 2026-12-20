@@ -92,8 +92,28 @@ all hooks
       too (FAILED - 15)
   failing after(:all)
     passes, and the error is reported apart
+pending
+  has no block yet (PENDING: Not yet implemented)
+  is skipped with xit (PENDING: Temporarily skipped with xit)
+  skips with a reason (PENDING: needs the native binary)
+  skips without one (PENDING: No reason given)
+  still fails on purpose when a hook fails after skip (FAILED - 16)
 second root
   runs
+
+Pending: (Failures listed here are expected and do not affect your suite's status)
+
+  1) pending has no block yet
+     # Not yet implemented
+
+  2) pending is skipped with xit
+     # Temporarily skipped with xit
+
+  3) pending skips with a reason
+     # needs the native binary
+
+  4) pending skips without one
+     # No reason given
 
 Errors outside examples:
 
@@ -147,9 +167,12 @@ Failures:
   15) all hooks failing before(:all) nested too
      ArgumentError: no server
 
-65 examples, 15 failures, 1 error occurred outside of examples
+  16) pending still fails on purpose when a hook fails after skip
+     RuntimeError: teardown
+
+70 examples, 16 failures, 4 pending, 1 error occurred outside of examples
 status=1
-after hooks: after outer, after inner, after outer, after outer, after outer
+after hooks: after outer, after inner, after outer, after outer, after outer, after skip, after skip, after skip
 suite hooks: before suite, before all, after all runs anyway, after all 3000, after suite 4, after suite, added at load, after suite, added while running
 
 shuffle 42: [2, 7, 8, 3, 4, 5, 10, 9, 1, 6]

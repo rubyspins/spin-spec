@@ -86,6 +86,7 @@ module SpinSpec
       @shuffler = options.random? ? Shuffler.new(options.seed) : nil
       @count = 0
       @failures = []
+      @pending = []
       @errors = []
     end
 
@@ -115,8 +116,8 @@ module SpinSpec
         state = new_example(group, state)
         error = run_all_hooks(state, group.before_alls)
       end
-      ordered(group.examples).each do |description, block, line|
-        run_example(group, description, block, state, error) if @options.run?(group, line, "#{group.full_description} #{description}")
+      ordered(group.examples).each do |description, block, line, pending|
+        run_example(group, description, block, pending, state, error) if @options.run?(group, line, "#{group.full_description} #{description}")
       end
       ordered(group.children).each { |child| run_group(child, state, error) if selected?(child) }
       return if group.after_alls.empty?
@@ -132,27 +133,13 @@ module SpinSpec
     end
 
     def report
-      unless @errors.empty?
-        @out.puts
-        @out.puts "Errors outside examples:"
-        @errors.each_with_index do |(name, message), i|
-          @out.puts
-          @out.puts "  #{i + 1}) #{name}"
-          message.each_line { |line| @out.puts "     #{line.chomp}" }
-        end
-      end
-      unless @failures.empty?
-        @out.puts
-        @out.puts "Failures:"
-        @failures.each_with_index do |(name, message), i|
-          @out.puts
-          @out.puts "  #{i + 1}) #{name}"
-          message.each_line { |line| @out.puts "     #{line.chomp}" }
-        end
-      end
+      list("Pending: (Failures listed here are expected and do not affect your suite's status)", @pending, "# ")
+      list("Errors outside examples:", @errors, "")
+      list("Failures:", @failures, "")
       @out.puts
       @out.puts "All examples were filtered out" if @count.zero? && @options.filtered?
       summary = "#{plural(@count, "example")}, #{plural(@failures.size, "failure")}"
+      summary += ", #{@pending.size} pending" unless @pending.empty?
       summary += ", #{plural(@errors.size, "error")} occurred outside of examples" unless @errors.empty?
       @out.puts summary
       if @options.random?
@@ -163,6 +150,19 @@ module SpinSpec
     end
 
     private
+
+    # Prints title and each [name, message] of items, numbered.
+    def list(title, items, prefix)
+      return if items.empty?
+
+      @out.puts
+      @out.puts title
+      items.each_with_index do |(name, message), i|
+        @out.puts
+        @out.puts "  #{i + 1}) #{name}"
+        message.each_line { |line| @out.puts "     #{prefix}#{line.chomp}" }
+      end
+    end
 
     # Calls each block of a suite hook; an error stops them and is reported
     # as name. Answers whether none raised.
@@ -194,14 +194,19 @@ module SpinSpec
       @shuffler ? @shuffler.shuffle(items) : items
     end
 
-    def run_example(group, description, block, state, error)
+    # pending: why the example does not run; error: the failure of a
+    # before(:all) hook around it. Either way it does not run.
+    def run_example(group, description, block, pending, state, error)
       @count += 1
       message = error
-      unless error
+      skipped = error ? nil : pending
+      unless message || skipped
         example = new_example(group, state)
         begin
           group.before_hooks.each { |hook| example.instance_exec(&hook) }
           example.instance_exec(&block)
+        rescue Skipped => e
+          skipped = e.message
         rescue StandardError, ScriptError => e
           message = failure_text(e)
         end
@@ -215,6 +220,9 @@ module SpinSpec
       if message
         @failures << ["#{group.full_description} #{description}", message]
         @out.puts "#{indent}#{description} (FAILED - #{@failures.size})"
+      elsif skipped
+        @pending << ["#{group.full_description} #{description}", skipped]
+        @out.puts "#{indent}#{description} (PENDING: #{skipped})"
       else
         @out.puts "#{indent}#{description}"
       end

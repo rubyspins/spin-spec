@@ -11,6 +11,8 @@
   lets and nested groups.
 - `shared_context`/`include_context`, `shared_examples`/`include_examples` and
   `it_behaves_like`, without arguments.
+- Pending examples: `it` without a block, `xit`, and `skip "reason"` inside an example.
+  The report lists and counts them.
 
 ## 0.1.0 (2026-12-19)
 

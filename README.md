@@ -60,6 +60,9 @@ report and answers the exit status.
   `after_suite` added while the examples run (say, by the example that started a server)
   runs too.
 - `let`, `let!`, `subject`, `is_expected`
+- Pending: `it` without a block, `xit`, and `skip "reason"` inside an example, which stops
+  it (its `after` hooks still run). The report lists them and counts them apart; they do
+  not fail the run.
 - `shared_context`/`include_context` and `shared_examples`/`include_examples`/`it_behaves_like`
   (without arguments): lets, hooks, helpers and examples written once, taken in by name.
 - Helpers: write them in a module and `include` it at the top of the file; its methods see
@@ -76,8 +79,8 @@ report and answers the exit status.
   NoMethodError there, so write `expect(n.positive?).to be_truthy`.
 
 Not yet supported: `RSpec.describe`, `around`, `include SomeModule` inside a group under
-Spinel, which ignores it (write it at the top of the file), pending examples (`it` without a
-block, `xit`), arguments to shared examples, mocks, custom matchers.
+Spinel, which ignores it (write it at the top of the file), `pending` (the RSpec one that expects
+a failure), `xdescribe`, arguments to shared examples, mocks, custom matchers.
 
 ## Spinel version
 

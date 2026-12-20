@@ -5,6 +5,9 @@ module SpinSpec
   # counts as a failure too, reported with its class.
   class Failure < StandardError; end
 
+  # Raised by `skip`: the example stops and is reported as pending.
+  class Skipped < StandardError; end
+
   # What `expect(value)` and `expect { block }` answer.
   class Target
     def initialize(actual)

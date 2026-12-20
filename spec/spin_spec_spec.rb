@@ -27,6 +27,17 @@ def report_of(argv)
   [status, out.lines]
 end
 
+# A group with an example of each kind of pending and one passing.
+def pending_report
+  group = SpinSpec::Group.new("todo", nil, 1)
+  group.add_example("later", nil)
+  group.add_example("skipped", proc { skip "flaky" })
+  group.add_example("passes", proc { expect(1).to eq(1) })
+  out = Capture.new
+  status = SpinSpec::Runner.new(out, SpinSpec::Options.parse([])).run([group])
+  [status, out.lines]
+end
+
 # A group of one passing example, run with argv and the given suite hooks.
 # (Its proc is made here: Spinel cannot run a proc made in a let as an example.)
 def suite_report(argv, before_suite, after_suite)
@@ -103,6 +114,15 @@ describe SpinSpec::Runner do
       expect(lines.last).to eq("Randomized with seed 4")
     end
     it("runs every example") { expect(report_of(["--seed", "4"])[1]).to include("  adds", "  raises") }
+  end
+
+  context "with pending examples" do
+    let(:report) { pending_report }
+
+    it("answers 0") { expect(report[0]).to eq(0) }
+    it("marks them") { expect(report[1][1..2]).to eq(["  later (PENDING: Not yet implemented)", "  skipped (PENDING: flaky)"]) }
+    it("lists them") { expect(report[1]).to include("  1) todo later", "     # Not yet implemented", "  2) todo skipped", "     # flaky") }
+    it("counts them") { expect(report[1].last).to eq("3 examples, 0 failures, 2 pending") }
   end
 
   context "with suite hooks" do

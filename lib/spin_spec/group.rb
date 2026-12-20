@@ -26,8 +26,14 @@ module SpinSpec
       parent ? parent.depth + 1 : 0
     end
 
-    def add_example(description, block)
-      @examples << [description, block, block.source_location[1]]
+    # An example; pending is why it does not run (nil: it runs). One with
+    # no block is pending, and no --line picks it.
+    def add_example(description, block, pending = nil)
+      if block
+        @examples << [description, block, block.source_location[1], pending]
+      else
+        @examples << [description, block, 0, pending || "Not yet implemented"]
+      end
     end
 
     # Whether this group or a group around it starts on one of lines.

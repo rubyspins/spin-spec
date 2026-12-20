@@ -269,6 +269,23 @@ describe "all hooks" do
   end
 end
 
+describe "pending" do
+  after { $hook_log << "after skip" }
+
+  it "has no block yet"
+  xit("is skipped with xit") { expect(1).to eq(2) }
+  it("skips with a reason") do
+    skip "needs the native binary" if 1 > 0
+    expect(1).to eq(2)
+  end
+  it("skips without one") { skip }
+  it("still fails on purpose when a hook fails after skip") do
+    $fail_after_skip = true
+    skip "later"
+  end
+  after { raise "teardown" if $fail_after_skip }
+end
+
 describe "second root" do
   it("runs") { expect("a" * 2).to_not eq("a") }
 end
@@ -276,6 +293,7 @@ end
 $hook_log = []
 $let_bang = []
 $suite_log = []
+$fail_after_skip = false
 puts "status=#{SpinSpec.run}"
 puts "after hooks: #{$hook_log.join(", ")}"
 puts "suite hooks: #{$suite_log.join(", ")}"
