@@ -94,6 +94,13 @@ describe SpinSpec::Matchers do
     matcher.matches?(proc { raise ArgumentError, "no" })
     expect(matcher.failure_message(nil)).to eq("expected to raise KeyError, got ArgumentError: no")
   end
+  it("contain_exactly counts repeats") { expect(contain_exactly(1, 1).matches?([1])).to be_falsey }
+  it("be_within needs of") { expect { be_within(1).matches?(1) }.to raise_error(ArgumentError, "be_within needs .of(expected)") }
+  it("be_between explains a failure") { expect(be_between(1, 2).failure_message(3)).to eq("expected 3 to be between 1 and 2 (inclusive)") }
+  it("a comparison explains a failure") { expect((be < 1).failure_message(3)).to eq("expected 3 to be < 1") }
+  it("a message replaces the failure message") do
+    expect { expect(1).to eq(2), "one is not two" }.to raise_error(SpinSpec::Failure, "one is not two")
+  end
   it("a predicate matcher asks the predicate") { expect([1].frozen?).to eq(be_frozen.matches?([1])) }
 end
 

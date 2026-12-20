@@ -84,6 +84,43 @@ describe "matchers" do
   end
   it("raise_error fails on purpose") { expect { 1 }.to raise_error(KeyError) }
   it("raise_error wrong class on purpose") { expect { raise "x" }.to raise_error(KeyError) }
+  it("contain_exactly and match_array") do
+    expect([3, 1, 2, 1]).to contain_exactly(1, 1, 2, 3)
+    expect([1, 2]).not_to contain_exactly(1, 2, 2)
+    expect([1, 2, 3]).not_to contain_exactly(1, 2)
+    expect(%w[b a]).to match_array(%w[a b])
+  end
+  it("contain_exactly fails on purpose") { expect([1, 2]).to contain_exactly(2, 3) }
+  it("satisfy") do
+    expect(4).to satisfy { |n| n.even? }
+    expect(3).not_to satisfy("be even") { |n| n.even? }
+  end
+  it("satisfy fails on purpose") { expect(3).to satisfy("be even") { |n| n.even? } }
+  it("have_attributes") do
+    expect(Point.new(1, 2)).to have_attributes(x: 1, y: 2)
+    expect(Point.new(1, 2)).to have_attributes(y: be_between(1, 3))
+    expect(Point.new(1, 2)).not_to have_attributes(x: 2)
+  end
+  it("have_attributes fails on purpose") { expect(Point.new(1, 2)).to have_attributes(x: 1, y: 5) }
+  it("be_between") do
+    expect(5).to be_between(1, 5)
+    expect(0).not_to be_between(1, 5)
+  end
+  it("be_within") do
+    expect(617.5).to be_within(2).of(618)
+    expect(615).not_to be_within(2).of(618)
+  end
+  it("be_within fails on purpose") { expect(10).to be_within(1).of(5) }
+  it("be with an operator") do
+    expect(1).to be > 0
+    expect(1).to be >= 1
+    expect(1).to be < 2
+    expect(2).to be <= 2
+    expect(1).not_to be > 1
+  end
+  it("be with an operator fails on purpose") { expect(0).to be > 0 }
+  it("a message replaces the failure message, on purpose") { expect("500").to eq("200"), "GET / failed" }
+  it("a message for not_to, on purpose") { expect("500").not_to eq("500"), "server error" }
 end
 
 describe "let" do
@@ -121,6 +158,17 @@ describe "let" do
   end
 
   it("unknown name fails on purpose") { nope }
+end
+
+class Point
+  attr_reader :x, :y
+
+  def initialize(x, y)
+    @x = x
+    @y = y
+  end
+
+  def inspect = "#<Point #{@x},#{@y}>"
 end
 
 class Account

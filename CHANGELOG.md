@@ -13,6 +13,9 @@
   `it_behaves_like`, without arguments.
 - Pending examples: `it` without a block, `xit`, and `skip "reason"` inside an example.
   The report lists and counts them.
+- Matchers `contain_exactly`, `match_array`, `satisfy`, `have_attributes`, `be_between`,
+  `be_within(delta).of(x)` and `be >`/`>=`/`<`/`<=`, and a custom failure message:
+  `expect(x).to eq(y), "message"`.
 
 ## 0.1.0 (2026-12-19)
 

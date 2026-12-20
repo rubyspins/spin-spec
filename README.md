@@ -69,10 +69,14 @@ report and answers the exit status.
   the example's lets, instance variables and `expect`. A `def` in a group body also works,
   from its examples, hooks, lets and nested groups, but under Spinel its self is the file's
   main object: it reads only its arguments. Both land on Object, so every group sees them.
-- `expect(value)` and `expect { block }` with `to`, `not_to`, `to_not`
+- `expect(value)` and `expect { block }` with `to`, `not_to`, `to_not`, and an optional
+  message that replaces the failure message: `expect(res.code).to eq("200"), res.body`
 - Matchers: `eq`, `eql`, `equal`, `be(obj)`, `be_nil`, `be_truthy`, `be_falsey`,
   `be_empty`, `be_a`, `be_kind_of`, `be_instance_of`, `include`, `match`,
-  `start_with`, `end_with`, `raise_error(Class, message_or_regexp)`
+  `start_with`, `end_with`, `raise_error(Class, message_or_regexp)`, `contain_exactly`,
+  `match_array`, `satisfy { |x| }`, `have_attributes(name: value)`, `be_between(min, max)`,
+  `be_within(delta).of(x)`, and `be >`, `be >=`, `be <`, `be <=`. Under Spinel,
+  `have_attributes` has the same limit as predicate matchers below.
 - Predicate matchers: `be_valid` asks `valid?`, `have_key(:a)` asks `has_key?(:a)`.
   Under Spinel the predicate's name must appear somewhere in the program (a `def
   valid?`, a call): a builtin one used nowhere else, such as `be_positive`, raises

@@ -29,6 +29,19 @@ matchers
   raise_error
   raise_error fails on purpose (FAILED - 7)
   raise_error wrong class on purpose (FAILED - 8)
+  contain_exactly and match_array
+  contain_exactly fails on purpose (FAILED - 9)
+  satisfy
+  satisfy fails on purpose (FAILED - 10)
+  have_attributes
+  have_attributes fails on purpose (FAILED - 11)
+  be_between
+  be_within
+  be_within fails on purpose (FAILED - 12)
+  be with an operator
+  be with an operator fails on purpose (FAILED - 13)
+  a message replaces the failure message, on purpose (FAILED - 14)
+  a message for not_to, on purpose (FAILED - 15)
 let
   reads a let
   reads a let from a let
@@ -36,7 +49,7 @@ let
   starts fresh
   reads a let in a nested block
   reads a let in an expect block
-  unknown name fails on purpose (FAILED - 9)
+  unknown name fails on purpose (FAILED - 16)
   overridden
     uses the inner let
   let!
@@ -49,15 +62,15 @@ predicate matchers
   be_x negated
   have_x with arguments
   in a nested block
-  fails on purpose (FAILED - 10)
-  unknown predicate fails on purpose (FAILED - 11)
+  fails on purpose (FAILED - 17)
+  unknown predicate fails on purpose (FAILED - 18)
 describe in describe
   inner
     expects in a loop
 script errors
-  fail on purpose, and the run goes on (FAILED - 12)
+  fail on purpose, and the run goes on (FAILED - 19)
   raise_error
-  not_to raise_error fails on purpose (FAILED - 13)
+  not_to raise_error fails on purpose (FAILED - 20)
 helpers
   calls a def of its group
   from a let
@@ -87,9 +100,9 @@ all hooks
   nested
     sees both
   failing before(:all)
-    fails every example on purpose (FAILED - 14)
+    fails every example on purpose (FAILED - 21)
     nested
-      too (FAILED - 15)
+      too (FAILED - 22)
   failing after(:all)
     passes, and the error is reported apart
 pending
@@ -97,7 +110,7 @@ pending
   is skipped with xit (PENDING: Temporarily skipped with xit)
   skips with a reason (PENDING: needs the native binary)
   skips without one (PENDING: No reason given)
-  still fails on purpose when a hook fails after skip (FAILED - 16)
+  still fails on purpose when a hook fails after skip (FAILED - 23)
 second root
   runs
 
@@ -146,31 +159,52 @@ Failures:
   8) matchers raise_error wrong class on purpose
      expected to raise KeyError, got RuntimeError: x
 
-  9) let unknown name fails on purpose
+  9) matchers contain_exactly fails on purpose
+     expected [1, 2] to contain exactly 2, 3
+
+  10) matchers satisfy fails on purpose
+     expected 3 to be even
+
+  11) matchers have_attributes fails on purpose
+     expected #<Point 1,2> to have attributes {x: 1, y: 5} but had x: 1, y: 2
+
+  12) matchers be_within fails on purpose
+     expected 10 to be within 1 of 5
+
+  13) matchers be with an operator fails on purpose
+     expected 0 to be > 0
+
+  14) matchers a message replaces the failure message, on purpose
+     GET / failed
+
+  15) matchers a message for not_to, on purpose
+     server error
+
+  16) let unknown name fails on purpose
      NameError: undefined local variable or method 'nope' for an instance of SpinSpec::Example
 
-  10) predicate matchers fails on purpose
+  17) predicate matchers fails on purpose
      expected #<Account 10> to have funds 50
 
-  11) predicate matchers unknown predicate fails on purpose
+  18) predicate matchers unknown predicate fails on purpose
      NoMethodError: undefined method 'closed?' for an instance of Account
 
-  12) script errors fail on purpose, and the run goes on
+  19) script errors fail on purpose, and the run goes on
      NotImplementedError: todo
 
-  13) script errors not_to raise_error fails on purpose
+  20) script errors not_to raise_error fails on purpose
      expected not to raise Exception, got NotImplementedError: todo
 
-  14) all hooks failing before(:all) fails every example on purpose
+  21) all hooks failing before(:all) fails every example on purpose
      ArgumentError: no server
 
-  15) all hooks failing before(:all) nested too
+  22) all hooks failing before(:all) nested too
      ArgumentError: no server
 
-  16) pending still fails on purpose when a hook fails after skip
+  23) pending still fails on purpose when a hook fails after skip
      RuntimeError: teardown
 
-70 examples, 16 failures, 4 pending, 1 error occurred outside of examples
+83 examples, 23 failures, 4 pending, 1 error occurred outside of examples
 status=1
 after hooks: after outer, after inner, after outer, after outer, after outer, after skip, after skip, after skip
 suite hooks: before suite, before all, after all runs anyway, after all 3000, after suite 4, after suite, added at load, after suite, added while running

@@ -53,16 +53,19 @@ module SpinSpec
 
   # What `expect` answers.
   class Target
-    def to: (_Matcher matcher) -> true
-    def not_to: (_Matcher matcher) -> true
-    def to_not: (_Matcher matcher) -> true
+    # message, when given, replaces the matcher's failure message.
+    def to: (_Matcher matcher, ?String? message) -> true
+    def not_to: (_Matcher matcher, ?String? message) -> true
+    def to_not: (_Matcher matcher, ?String? message) -> true
   end
 
   module Matchers
     def eq: (untyped expected) -> _Matcher
     def eql: (untyped expected) -> _Matcher
     def equal: (untyped expected) -> _Matcher
-    def be: (untyped expected) -> _Matcher
+    # be(obj) is the same object as obj; `be` alone compares: `be > 0`.
+    def be: () -> BeOperand
+          | (untyped expected) -> _Matcher
     def be_nil: () -> _Matcher
     def be_truthy: () -> _Matcher
     def be_falsey: () -> _Matcher
@@ -75,6 +78,30 @@ module SpinSpec
     def start_with: (String prefix) -> _Matcher
     def end_with: (String suffix) -> _Matcher
     def raise_error: (?Class klass, ?(String | Regexp)? message) -> _Matcher
+    def contain_exactly: (*untyped items) -> _Matcher
+    def match_array: (Array[untyped] items) -> _Matcher
+    def satisfy: (?String description) { (untyped actual) -> untyped } -> _Matcher
+    # A value may be a matcher. Under Spinel each name must be a method the program calls
+    # or defines.
+    def have_attributes: (Hash[Symbol, untyped] expected) -> _Matcher
+    def be_between: (untyped min, untyped max) -> _Matcher
+    def be_within: (Numeric delta) -> BeWithin
+
+    # What `be_within(delta)` answers: a matcher once given `of(expected)`.
+    class BeWithin
+      def of: (Numeric expected) -> self
+      def matches?: (Numeric actual) -> bool
+      def failure_message: (untyped actual) -> String
+      def negated_failure_message: (untyped actual) -> String
+    end
+
+    # What `be` alone answers.
+    class BeOperand
+      def <: (untyped expected) -> _Matcher
+      def <=: (untyped expected) -> _Matcher
+      def >: (untyped expected) -> _Matcher
+      def >=: (untyped expected) -> _Matcher
+    end
   end
 
   # The self of example, hook and let blocks. A `let` is read by its name, and other `be_x`
