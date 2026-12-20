@@ -103,4 +103,16 @@ class Object
   def let: (Symbol name) { () [self: SpinSpec::Example] -> untyped } -> void
   def let!: (Symbol name) { () [self: SpinSpec::Example] -> untyped } -> void
   def subject: () { () [self: SpinSpec::Example] -> untyped } -> void
+
+  # A block of lets, hooks, helpers or examples kept under name, as written in a group.
+  def shared_context: (String name) { () -> void } -> void
+  def shared_examples: (String name) { () -> void } -> void
+
+  # Runs the shared block named name in the current group. Raises ArgumentError for an
+  # unknown name.
+  def include_context: (String name) -> void
+  def include_examples: (String name) -> void
+
+  # The shared examples named name, in a nested group "behaves like name".
+  def it_behaves_like: (String name) -> SpinSpec::Group
 end

@@ -60,6 +60,8 @@ report and answers the exit status.
   `after_suite` added while the examples run (say, by the example that started a server)
   runs too.
 - `let`, `let!`, `subject`, `is_expected`
+- `shared_context`/`include_context` and `shared_examples`/`include_examples`/`it_behaves_like`
+  (without arguments): lets, hooks, helpers and examples written once, taken in by name.
 - Helpers: a `def` in a group body is callable from its examples, hooks, lets and nested
   groups. It is defined on Object, so every group sees it: name helpers apart.
 - `expect(value)` and `expect { block }` with `to`, `not_to`, `to_not`
@@ -73,7 +75,7 @@ report and answers the exit status.
 
 Not yet supported: `RSpec.describe`, `around`, `include SomeModule` inside a group under
 Spinel, which ignores it (CRuby runs it; write it at the top of the file instead), pending examples (`it` without a
-block, `xit`), shared examples, mocks, custom matchers.
+block, `xit`), arguments to shared examples, mocks, custom matchers.
 
 ## Spinel version
 

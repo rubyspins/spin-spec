@@ -65,6 +65,19 @@ helpers
   an included module
   nested
     from a hook and a nested group
+shared
+  takes in lets and hooks
+  and helpers
+  refuses an unknown name
+  overriding a let
+    uses the inner let
+  an Array
+    behaves like a list
+      has a size
+      can be empty
+  a String's chars
+    has a size
+    can be empty
 all hooks
   sees what before(:all) set
   starts from it again
@@ -132,7 +145,7 @@ Failures:
   15) all hooks failing before(:all) nested too
      ArgumentError: no server
 
-55 examples, 15 failures, 1 error occurred outside of examples
+63 examples, 15 failures, 1 error occurred outside of examples
 status=1
 after hooks: after outer, after inner, after outer, after outer, after outer
 suite hooks: before suite, before all, after all runs anyway, after all 3000, after suite 4, after suite, added at load, after suite, added while running

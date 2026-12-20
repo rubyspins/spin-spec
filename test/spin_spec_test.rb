@@ -179,6 +179,44 @@ describe "helpers" do
   end
 end
 
+shared_context "signed in" do
+  let(:user) { "david" }
+  before { @cookie = "#{cookie_name}=#{user}" }
+  def cookie_name = "session"
+end
+
+shared_examples "a list" do
+  it("has a size") { expect(list.size).to eq(list.length) }
+  it("can be empty") { expect(list.take(0)).to be_empty }
+end
+
+describe "shared" do
+  include_context "signed in"
+
+  it("takes in lets and hooks") { expect(@cookie).to eq("session=david") }
+  it("and helpers") { expect(cookie_name).to eq("session") }
+
+  context "overriding a let" do
+    let(:user) { "jason" }
+
+    it("uses the inner let") { expect(@cookie).to eq("session=jason") }
+  end
+
+  context "an Array" do
+    let(:list) { [1, 2] }
+
+    it_behaves_like "a list"
+  end
+
+  context "a String's chars" do
+    let(:list) { "ab".chars }
+
+    include_examples "a list"
+  end
+
+  it("refuses an unknown name") { expect { include_context "nope" }.to raise_error(ArgumentError, 'no shared context or examples named "nope"') }
+end
+
 before(:suite) { $suite_log << "before suite" }
 after(:suite) { $suite_log << "after suite #{$suite_log.size}" }
 SpinSpec.after_suite { $suite_log << "after suite, added at load" }

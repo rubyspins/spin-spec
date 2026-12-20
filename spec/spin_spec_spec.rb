@@ -152,3 +152,14 @@ describe "a group's helpers" do
     it("reach nested groups") { expect(doubled(3)).to eq(6) }
   end
 end
+
+shared_examples "a counter" do
+  it("starts at zero") { expect(counter.size).to eq(0) }
+end
+
+describe "shared examples" do
+  let(:counter) { [] }
+
+  it_behaves_like "a counter"
+  include_examples "a counter"
+end

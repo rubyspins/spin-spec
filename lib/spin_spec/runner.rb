@@ -5,6 +5,7 @@ module SpinSpec
   @stack = []
   @before_suite = []
   @after_suite = []
+  @shared = {}
 
   class << self
     attr_reader :roots, :stack
@@ -16,7 +17,12 @@ module SpinSpec
 
   # Defines a group, runs its block to collect what it holds, and answers it.
   def self.describe(description, &block)
-    group = Group.new(description.to_s, current_group, block.source_location[1])
+    add_group(description.to_s, block.source_location[1], block)
+  end
+
+  # A group that starts on line (0: no line of the spec file picks it).
+  def self.add_group(description, line, block)
+    group = Group.new(description, current_group, line)
     (current_group ? current_group.children : @roots) << group
     @stack.push(group)
     begin
@@ -25,6 +31,19 @@ module SpinSpec
       @stack.pop
     end
     group
+  end
+
+  # Keeps the block of `shared_context` or `shared_examples` under name.
+  def self.share(name, block)
+    @shared[name] = block
+  end
+
+  # Runs the shared block named name in the current group, as if written there.
+  def self.include_shared(name)
+    block = @shared[name]
+    raise ArgumentError, "no shared context or examples named #{name.inspect}" unless block
+
+    block.call
   end
 
   # A block to run once before the first example (when any runs).

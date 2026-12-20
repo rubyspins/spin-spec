@@ -8,6 +8,8 @@
   `SpinSpec.after_suite`. Errors outside examples are reported and fail the run.
 - Helpers: a `def` in a group body is callable from its examples, hooks, lets and nested
   groups, and so are the methods of a module included at the top of the file.
+- `shared_context`/`include_context`, `shared_examples`/`include_examples` and
+  `it_behaves_like`, without arguments.
 
 ## 0.1.0 (2026-12-19)
 

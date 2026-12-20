@@ -39,3 +39,25 @@ end
 def subject(&block)
   SpinSpec.current_group.add_let(:subject, block)
 end
+
+# A block of lets, hooks, helpers or examples that groups take in by name.
+def shared_context(name, &block)
+  SpinSpec.share(name, block)
+end
+
+def shared_examples(name, &block)
+  SpinSpec.share(name, block)
+end
+
+def include_context(name)
+  SpinSpec.include_shared(name)
+end
+
+def include_examples(name)
+  SpinSpec.include_shared(name)
+end
+
+# The shared examples named name, in a nested group "behaves like name".
+def it_behaves_like(name)
+  SpinSpec.add_group("behaves like #{name}", 0, proc { SpinSpec.include_shared(name) })
+end
