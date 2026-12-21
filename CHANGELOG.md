@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 (2026-12-21)
 
 - RBS signatures for the DSL and the matchers in `sig/spin_spec.rbs`, shipped in the gem.
 - `before(:all)`/`after(:all)` (also `:context`) once per group, sharing instance variables
