@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1 (2026-12-25)
+
+- Checked with [Spinel 2026.12.22.1](https://github.com/matz/spinel/releases/tag/2026.12.22.1), the official
+  release. Native specs no longer need our fork, except some that call helper methods: see the README.
+  The gem's behavior does not change.
+
 ## 0.2.0 (2026-12-21)
 
 - RBS signatures for the DSL and the matchers in `sig/spin_spec.rbs`, shipped in the gem.
