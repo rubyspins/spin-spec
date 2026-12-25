@@ -89,9 +89,9 @@ expects a failure), arguments to shared examples, mocks, custom matchers, and un
 
 ## Spinel version
 
-Native specs need [rubyspins/spinel](https://github.com/rubyspins/spinel) at the revision
-`SPINEL_REV` in [CI](.github/workflows/ci.yml) or later: it holds fixes for nested
-`describe`, `let` and `expect { }` that upstream Spinel does not have yet.
+Native specs need [Spinel 2026.12.22.1](https://github.com/matz/spinel/releases/tag/2026.12.22.1) or later.
+On that release some helper methods called from examples fail with `NoMethodError` or
+`ArgumentError`. The next release fixes it: until then build with Spinel `master`.
 
 ## Types
 
