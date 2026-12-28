@@ -35,7 +35,7 @@ Dir.mktmpdir("spin-spec") do |tmp|
     "passing" => ["describe('a') { it('b') { expect(1).to eq(1) } }", [], true],
     "failing" => ["describe('a') { it('b') { expect(1).to eq(2) } }", [], false],
     "broken" => ["describe('a') { it('b') { expect(1).to eq(1) } }\nraise 'broken' if ARGV.empty?", [], false],
-    "bad_option" => ["describe('a') { it('b') { expect(1).to eq(1) } }", ["--bogus"], false],
+    "bad_option" => ["describe('a') { it('b') { expect(1).to eq(1) } }", ["--bogus"], false]
   }.each do |name, (body, args, success)|
     source = File.join(tmp, "exit_#{name}.rb")
     File.write(source, "#{head}#{body}\n")

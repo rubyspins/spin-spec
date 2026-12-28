@@ -10,9 +10,7 @@ module SpinSpec
 
   # What `expect(value)` and `expect { block }` answer.
   class Target
-    def initialize(actual)
-      @actual = actual
-    end
+    def initialize(actual) = @actual = actual
 
     # message, when given, replaces the matcher's failure message.
     def to(matcher, message = nil)
@@ -27,8 +25,6 @@ module SpinSpec
       true
     end
 
-    def to_not(matcher, message = nil)
-      not_to(matcher, message)
-    end
+    def to_not(matcher, message = nil) = not_to(matcher, message)
   end
 end

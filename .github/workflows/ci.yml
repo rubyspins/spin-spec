@@ -14,6 +14,9 @@ concurrency:
 permissions:
   contents: read
 jobs:
+  lint:
+    uses: rubyspins/.github/.github/workflows/lint.yml@main
+
   cruby:
     runs-on: ubuntu-24.04
     strategy:

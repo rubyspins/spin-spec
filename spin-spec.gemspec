@@ -13,6 +13,7 @@ Gem::Specification.new do |spec|
   spec.metadata = {
     "changelog_uri" => "https://github.com/rubyspins/spin-spec/blob/main/CHANGELOG.md",
     "source_code_uri" => "https://github.com/rubyspins/spin-spec",
+"rubygems_mfa_required" => "true"
   }
   spec.required_ruby_version = ">= 3.3"
 
@@ -25,7 +26,7 @@ Gem::Specification.new do |spec|
     "spin-spec.rb",
     "spin_spec.rb",
     *Dir.glob("lib/**/*.rb", base: __dir__).sort,
-    *Dir.glob("sig/**/*.rbs", base: __dir__).sort,
+    *Dir.glob("sig/**/*.rbs", base: __dir__).sort
   ].uniq
   spec.require_paths = ["lib"]
   # rbs -I sig validate checks the signatures in sig/ (bin/verify runs it).

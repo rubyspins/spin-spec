@@ -4,13 +4,9 @@ module SpinSpec
   # Matchers answer matches?(actual) and the two failure messages.
   module Matchers
     class Base
-      def failure_message(actual)
-        "expected #{actual.inspect} to #{description}"
-      end
+      def failure_message(actual) = "expected #{actual.inspect} to #{description}"
 
-      def negated_failure_message(actual)
-        "expected #{actual.inspect} not to #{description}"
-      end
+      def negated_failure_message(actual) = "expected #{actual.inspect} not to #{description}"
     end
 
     class Eq < Base
@@ -113,7 +109,7 @@ module SpinSpec
       end
 
       def matches?(actual) = @block.call(actual) ? true : false
-      def description = @description
+      attr_reader :description
     end
 
     # Each name answers its value; a value may be a matcher. Under Spinel a
@@ -169,10 +165,10 @@ module SpinSpec
 
     # What `be` with no argument answers: `be > 0`, `be <= 9`.
     class BeOperand
-      def <(expected) = BeCompared.new("<", expected)
-      def <=(expected) = BeCompared.new("<=", expected)
-      def >(expected) = BeCompared.new(">", expected)
-      def >=(expected) = BeCompared.new(">=", expected)
+      def <(other) = BeCompared.new("<", other)
+      def <=(other) = BeCompared.new("<=", other)
+      def >(other) = BeCompared.new(">", other)
+      def >=(other) = BeCompared.new(">=", other)
     end
 
     class BeCompared < Base
@@ -215,17 +211,11 @@ module SpinSpec
         @message.is_a?(Regexp) ? @message.match?(@raised.message) : @raised.message == @message
       end
 
-      def description
-        @message.nil? ? "raise #{@klass}" : "raise #{@klass} with #{@message.inspect}"
-      end
+      def description = @message.nil? ? "raise #{@klass}" : "raise #{@klass} with #{@message.inspect}"
 
-      def failure_message(_block)
-        "expected to #{description}, #{@raised ? "got #{@raised.class}: #{@raised.message}" : "but nothing was raised"}"
-      end
+      def failure_message(_block) = "expected to #{description}, #{@raised ? "got #{@raised.class}: #{@raised.message}" : "but nothing was raised"}"
 
-      def negated_failure_message(_block)
-        "expected not to #{description}, got #{@raised.class}: #{@raised.message}"
-      end
+      def negated_failure_message(_block) = "expected not to #{description}, got #{@raised.class}: #{@raised.message}"
     end
 
     # `be_valid` asks `valid?`, `have_key(:a)` asks `has_key?(:a)`
@@ -237,13 +227,9 @@ module SpinSpec
         @args = args
       end
 
-      def matches?(actual)
-        actual.public_send(@predicate, *@args) ? true : false
-      end
+      def matches?(actual) = actual.public_send(@predicate, *@args) ? true : false
 
-      def description
-        @args.empty? ? @name.tr("_", " ") : "#{@name.tr("_", " ")} #{@args.map(&:inspect).join(", ")}"
-      end
+      def description = @args.empty? ? @name.tr("_", " ") : "#{@name.tr("_", " ")} #{@args.map(&:inspect).join(", ")}"
     end
 
     def eq(expected) = Eq.new(expected)
