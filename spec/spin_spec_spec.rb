@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 # spin-spec tested with itself. Run with bin/spec (CRuby and Spinel).
 require_relative "../lib/spin_spec/autorun"
 

@@ -1,11 +1,12 @@
 #!/usr/bin/env ruby
-# frozen_string_literal: true
-
 # Runs every spec/*_spec.rb on CRuby and compiled with Spinel: each must pass
 # on both and print the same report.
 
 require "open3"
 require "tmpdir"
+
+# The programs it runs freeze their string literals, as Spinel does.
+ENV["RUBYOPT"] = [ENV["RUBYOPT"], "--enable-frozen-string-literal"].compact.join(" ")
 
 root = File.expand_path("..", __dir__)
 specs = Dir.glob(File.join(root, "spec", "*_spec.rb")).sort
