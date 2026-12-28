@@ -11,14 +11,10 @@ module SpinSpec
     attr_reader :roots, :stack
   end
 
-  def self.current_group
-    @stack.last
-  end
+  def self.current_group = @stack.last
 
   # Defines a group, runs its block to collect what it holds, and answers it.
-  def self.describe(description, &block)
-    add_group(description.to_s, block.source_location[1], block)
-  end
+  def self.describe(description, &block) = add_group(description.to_s, block.source_location[1], block)
 
   # A group that starts on line (0: no line of the spec file picks it).
   def self.add_group(description, line, block)
@@ -34,9 +30,7 @@ module SpinSpec
   end
 
   # Keeps the block of `shared_context` or `shared_examples` under name.
-  def self.share(name, block)
-    @shared[name] = block
-  end
+  def self.share(name, block) = @shared[name] = block
 
   # Runs the shared block named name in the current group, as if written there.
   def self.include_shared(name)
@@ -47,15 +41,11 @@ module SpinSpec
   end
 
   # A block to run once before the first example (when any runs).
-  def self.before_suite(&block)
-    @before_suite << block
-  end
+  def self.before_suite(&block) = @before_suite << block
 
   # A block to run once after the last example. One added while the
   # examples run, as from inside an example, runs too.
-  def self.after_suite(&block)
-    @after_suite << block
-  end
+  def self.after_suite(&block) = @after_suite << block
 
   # What `before(scope)` and `after(scope)` add, kind being :before or :after.
   def self.add_hook(kind, scope, block)
@@ -94,9 +84,7 @@ module SpinSpec
     # the end, so a hook added to it while the examples run runs too.
     def run(roots, before_suite = [], after_suite = [])
       @out.puts "Run options: #{@options.description}" if @options.filtered?
-      if @options.random?
-        @out.puts "Randomized with seed #{@options.seed}"
-      end
+      @out.puts "Randomized with seed #{@options.seed}" if @options.random?
       @out.puts if @options.filtered? || @options.random?
       if roots.any? { |group| selected?(group) }
         if run_hooks(before_suite, "before(:suite)")
@@ -190,9 +178,7 @@ module SpinSpec
       example
     end
 
-    def ordered(items)
-      @shuffler ? @shuffler.shuffle(items) : items
-    end
+    def ordered(items) = @shuffler ? @shuffler.shuffle(items) : items
 
     # pending: why the example does not run; error: the failure of a
     # before(:all) hook around it. Either way it does not run.
@@ -228,12 +214,8 @@ module SpinSpec
       end
     end
 
-    def failure_text(error)
-      error.is_a?(Failure) ? error.message : "#{error.class}: #{error.message}"
-    end
+    def failure_text(error) = error.is_a?(Failure) ? error.message : "#{error.class}: #{error.message}"
 
-    def plural(n, word)
-      n == 1 ? "1 #{word}" : "#{n} #{word}s"
-    end
+    def plural(n, word) = n == 1 ? "1 #{word}" : "#{n} #{word}s"
   end
 end

@@ -5,9 +5,7 @@ module SpinSpec
 
   @init_count = (@init_count || 0) + 1
 
-  def self.init_count
-    @init_count
-  end
+  def self.init_count = @init_count
 end
 
 require_relative "spin_spec/options"

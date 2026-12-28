@@ -7,13 +7,9 @@ require_relative "../lib/spin_spec/autorun"
 class Capture
   attr_reader :lines
 
-  def initialize
-    @lines = []
-  end
+  def initialize = @lines = []
 
-  def puts(line = nil)
-    @lines << line.to_s
-  end
+  def puts(line = nil) = @lines << line.to_s
 end
 
 # A group of three examples, the second failing, run with argv.
@@ -49,14 +45,10 @@ def suite_report(argv, before_suite, after_suite)
 end
 
 # The report of a run whose suite hooks log to log.
-def logged_report(argv, log)
-  suite_report(argv, [proc { log << "before" }], [proc { log << "after" }])
-end
+def logged_report(argv, log) = suite_report(argv, [proc { log << "before" }], [proc { log << "after" }])
 
 # The report of a run whose before(:suite) raises.
-def broken_suite_report
-  suite_report([], [proc { raise "no port" }], [])
-end
+def broken_suite_report = suite_report([], [proc { raise "no port" }], [])
 
 describe SpinSpec::Options do
   it("runs in the order written by default") { expect(SpinSpec::Options.parse([]).random?).to be_falsey }
@@ -65,7 +57,7 @@ describe SpinSpec::Options do
   it("adds up filters") do
     options = SpinSpec::Options.parse(["--line", "4", "-e", "a", "--example", "b"])
     expect(options.lines).to eq([4])
-    expect(options.examples).to eq(["a", "b"])
+    expect(options.examples).to eq(%w[a b])
   end
   it("refuses an unknown option") { expect { SpinSpec::Options.parse(["-x"]) }.to raise_error(ArgumentError, "unknown option -x") }
   it("refuses a missing value") { expect { SpinSpec::Options.parse(["--seed"]) }.to raise_error(ArgumentError, /needs a value/) }
@@ -137,7 +129,7 @@ describe SpinSpec::Runner do
 
     it("runs them around the examples") do
       expect(logged_report([], log)[0]).to eq(0)
-      expect(log).to eq(["before", "after"])
+      expect(log).to eq(%w[before after])
     end
     it("skips them when no example runs") do
       logged_report(["-e", "none"], log)

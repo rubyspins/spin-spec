@@ -38,9 +38,7 @@ module SpinSpec
       @examples = []
     end
 
-    def filtered?
-      !@lines.empty? || !@examples.empty?
-    end
+    def filtered? = !@lines.empty? || !@examples.empty?
 
     # Whether the example of group at line with full description name runs.
     def run?(group, line, name)
@@ -49,9 +47,7 @@ module SpinSpec
       @examples.any? { |text| name.include?(text) } || @lines.include?(line) || group.at_any_line?(@lines)
     end
 
-    def description
-      (@lines.map { |n| "line #{n}" } + @examples.map { |text| "example #{text.inspect}" }).join(", ")
-    end
+    def description = (@lines.map { |n| "line #{n}" } + @examples.map { |text| "example #{text.inspect}" }).join(", ")
 
     def seed=(seed)
       raise ArgumentError, "--seed must be 0 or more" if seed.negative?
@@ -67,9 +63,7 @@ module SpinSpec
       end
     end
 
-    def random?
-      !@seed.nil?
-    end
+    def random? = !@seed.nil?
   end
 
   # A shuffle that gives the same order for a seed on CRuby and on Spinel,

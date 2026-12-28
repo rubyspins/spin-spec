@@ -12,22 +12,14 @@ module SpinSpec
       @__lets = {}
     end
 
-    def expect(actual = nil, &block)
-      Target.new(block || actual)
-    end
+    def expect(actual = nil, &block) = Target.new(block || actual)
 
-    def subject
-      __let_value(:subject)
-    end
+    def subject = __let_value(:subject)
 
-    def is_expected
-      Target.new(subject)
-    end
+    def is_expected = Target.new(subject)
 
     # Stops the example and reports it as pending, with reason.
-    def skip(reason = "No reason given")
-      raise Skipped, reason
-    end
+    def skip(reason = "No reason given") = raise Skipped, reason
 
     # Copies the instance variables a before(:all) hook set on other.
     def __take_ivars(other)
@@ -55,9 +47,7 @@ module SpinSpec
       Matchers::Predicate.new(name.to_s, predicate, args)
     end
 
-    def respond_to_missing?(name, include_private = false)
-      !@__group.find_let(name).nil? || !__predicate_of(name.to_s).nil? || super
-    end
+    def respond_to_missing?(name, include_private = false) = !@__group.find_let(name).nil? || !__predicate_of(name.to_s).nil? || super
 
     def __predicate_of(name)
       if name.start_with?("be_") && name.size > 3

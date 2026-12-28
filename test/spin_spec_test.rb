@@ -27,7 +27,7 @@ describe "hooks" do
     before { @log << "inner" }
     after { $hook_log << "after inner" }
 
-    it("runs outer then inner") { expect(@log).to eq(["outer", "inner"]) }
+    it("runs outer then inner") { expect(@log).to eq(%w[outer inner]) }
   end
 
   context "failing hook" do
@@ -145,7 +145,10 @@ describe "let" do
   end
 
   context "let!" do
-    let!(:stamp) { $let_bang << "made"; 1 }
+    let!(:stamp) do
+      $let_bang << "made"
+      1
+    end
 
     it("runs before the example") { expect($let_bang).to eq(["made"]) }
   end
