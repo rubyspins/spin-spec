@@ -30,8 +30,8 @@ jobs:
           ruby-version: ${{ matrix.ruby }}
       # (the snapshot holds Ruby's own error messages, which 3.4 changed: `x' became 'x')
       - if: matrix.ruby != '3.3'
-        run: ruby -Ilib test/spin_spec_test.rb | diff test/spin_spec_test.expected -
-      - run: ruby spec/spin_spec_spec.rb
+        run: ruby --enable-frozen-string-literal -Ilib test/spin_spec_test.rb | diff test/spin_spec_test.expected -
+      - run: ruby --enable-frozen-string-literal spec/spin_spec_spec.rb
 
   native:
     strategy:

@@ -1,6 +1,4 @@
 #!/usr/bin/env ruby
-# frozen_string_literal: true
-
 Encoding.default_external = Encoding::UTF_8 # files are UTF-8 whatever the locale
 
 # Single verification command for CRuby, RubyGems packaging, Bundler loading,
@@ -11,6 +9,9 @@ Encoding.default_external = Encoding::UTF_8 # files are UTF-8 whatever the local
 require "fileutils"
 require "open3"
 require "tmpdir"
+
+# The programs it runs freeze their string literals, as Spinel does.
+ENV["RUBYOPT"] = [ENV["RUBYOPT"], "--enable-frozen-string-literal"].compact.join(" ")
 
 ROOT = File.expand_path("..", __dir__)
 
