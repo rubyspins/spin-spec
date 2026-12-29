@@ -13,7 +13,7 @@ Gem::Specification.new do |spec|
     "source_code_uri" => "https://github.com/rubyspins/spin-spec",
 "rubygems_mfa_required" => "true"
   }
-  spec.required_ruby_version = ">= 3.3"
+  spec.required_ruby_version = ">= 3.4"
 
   # Explicit file list works before the first git commit and ships both require spellings.
   spec.files = [
