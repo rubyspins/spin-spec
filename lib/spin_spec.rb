@@ -1,5 +1,5 @@
 module SpinSpec
-  VERSION = "0.2.2"
+  VERSION = "0.2.3"
 
   @init_count = (@init_count || 0) + 1
 
