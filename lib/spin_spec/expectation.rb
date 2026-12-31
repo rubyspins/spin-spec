@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 module SpinSpec
   # Raised when an expectation is not met. Any other error in an example
   # counts as a failure too, reported with its class.

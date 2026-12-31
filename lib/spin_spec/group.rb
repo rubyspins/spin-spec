@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 module SpinSpec
   # One `describe` or `context` block: its examples and nested groups.
   class Group
