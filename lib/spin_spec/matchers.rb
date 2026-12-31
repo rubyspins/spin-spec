@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 module SpinSpec
   # Matchers answer matches?(actual) and the two failure messages.
   module Matchers

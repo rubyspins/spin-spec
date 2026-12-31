@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 module SpinSpec
   # Command-line options of a spec program:
   #   --order defined|rand   run in the order written (default) or shuffled
