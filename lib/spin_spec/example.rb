@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 module SpinSpec
   # The object every hook and example block of one example runs on.
   # A `let` is read by its name, through method_missing, and is memoized

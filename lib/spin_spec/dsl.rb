@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 # The top-level DSL, as RSpec's `expose_dsl_globally` gives it.
 
 def describe(description, &) = SpinSpec.describe(description, &)
